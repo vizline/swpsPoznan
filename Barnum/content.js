@@ -20,18 +20,21 @@ window.STUDY = {
     minReadingSeconds: 40,      // article: "Next" is enabled only after this time AND scrolling to the end
     autoAdvanceMs: 350,         // CSS-12: delay before moving to the next item after an answer
 
-    // "crop"    -> the YouTube videos are vertical recordings uploaded as 16:9 (with side stripes):
-    //              show only the central part, filling the whole phone screen
-    // "contain"  -> show the whole YouTube frame (black bars above/below)
-    youtubeFit: "crop",
+    // Audio recordings (podcast excerpts). Originals (WAV) are in media/; these are loudness-matched (-18 LUFS),
+    // silence-trimmed AAC copies. self = "manipulated" recordings, neutral = "control" recordings.
+    // Each participant hears ONE voice in both recordings.
+    // voiceMode: "random" -> female/male assigned at random (50/50), independently of the condition.
+    // The URL parameter ?voice=female or ?voice=male always overrides this (useful for piloting).
+    voiceMode: "random",
+    audio: {
+      self:    { a1: { female: "media/audio/self1_female.m4a",    male: "media/audio/self1_male.m4a" },
+                 a2: { female: "media/audio/self2_female.m4a",    male: "media/audio/self2_male.m4a" } },
+      neutral: { a1: { female: "media/audio/neutral1_female.m4a", male: "media/audio/neutral1_male.m4a" },
+                 a2: { female: "media/audio/neutral2_female.m4a", male: "media/audio/neutral2_male.m4a" } }
+    },
 
-    // Each video is either { youtube: "VIDEO_ID" } (embedded YouTube player)
-    // or a path to an own .mp4 file, e.g. "media/self1.mp4" (fully preloaded before play).
-    videos: {
-      self:    { v1: "media/self1.mp4",    v2: "media/self2.mp4" },
-      neutral: { v1: "media/neutral1.mp4", v2: "media/neutral2.mp4" }
-      // YouTube versions (not used): self1 hhLIEpmyS28, self2 ysQmtyF7nVw, neutral1 usnwD11TUJs, neutral2 Dtxlf9Pl_0o
-    }
+    // What the phone screen shows while a recording plays (same in both conditions)
+    podcast: { show: "Health Talks", episode: "ADHD in adults" }
   },
 
   /* ---------- 0. device check (shown instead of the consent page) ---------- */
@@ -62,7 +65,7 @@ window.STUDY = {
       <p>The study is conducted by dr Maciej Kościelniak, Institute of Psychology, Faculty of Psychology and Law, SWPS University (Poznań, Poland).</p>
 
       <h3>What will I be asked to do?</h3>
-      <p>You will watch two short videos and read one short article about ADHD in adults. After each of them you will answer a brief question, and at the end you will complete a few short questionnaires about how you feel and about your online habits. The study takes about <strong>[10] minutes</strong>. You will need sound (speakers or headphones).</p>
+      <p>You will listen to two short audio recordings and read one short article about ADHD in adults. After each of them you will answer a brief question, and at the end you will complete a few short questionnaires about how you feel and about your online habits. The study takes about <strong>[10] minutes</strong>. You will need sound (speakers or headphones).</p>
       <p>Some details of the study’s aims will be explained at the end. Knowing them in advance could influence your answers.</p>
 
       <h3>Who can take part?</h3>
@@ -87,16 +90,16 @@ window.STUDY = {
   instruction: {
     title: "Instructions",
     html: `
-      <p class="lead">In this study you will watch <strong>two short videos</strong> (podcast excerpts) about ADHD in adults and read <strong>one short article</strong> on the same topic.</p>
+      <p class="lead">In this study you will listen to <strong>two short recordings</strong> (podcast excerpts) about ADHD in adults and read <strong>one short article</strong> on the same topic.</p>
       <ol class="sequence">
-        <li><span>Video 1</span></li>
+        <li><span>Recording 1</span></li>
         <li><span>Short article</span></li>
-        <li><span>Video 2</span></li>
+        <li><span>Recording 2</span></li>
       </ol>
       <p>After each of them you will be asked one short question. At the end, there will be a few brief questionnaires.</p>
       <ul class="checklist">
         <li>Please turn on the sound or use headphones.</li>
-        <li>Each video plays once, from beginning to end. It cannot be paused or skipped, so please watch it carefully.</li>
+        <li>Each recording plays once, from beginning to end. It cannot be paused or skipped, so please listen carefully.</li>
         <li>Please complete the study in one sitting, in a quiet place.</li>
       </ul>
     `
@@ -133,7 +136,7 @@ window.STUDY = {
   /* ---------- 4. self-identification question (after each material) ---------- */
   selfId: {
     question: {
-      video: "How many of the symptoms described in the video do you recognise in yourself?",
+      audio: "How many of the symptoms described in the recording do you recognise in yourself?",
       article: "How many of the symptoms described in the article do you recognise in yourself?"
     },
     options: [
@@ -211,8 +214,9 @@ window.STUDY = {
       <p class="lead">Thank you for taking part. Here is what we did not tell you at the beginning.</p>
 
       <h3>The aim of the study</h3>
-      <p>We are examining whether the <strong>way health information is phrased</strong> affects how much people recognise symptoms in themselves. Participants see one of two versions of the materials. In one version, the videos and the article speak to you directly (“you start the day with a clear plan…”, “Have you recognised your own week?”). In the other version, the very same content describes “an adult with ADHD”.</p>
-      <p>Short health videos on social media often use this direct, personal style. Descriptions that are general enough to fit almost anyone tend to feel personally accurate – a phenomenon known as the <strong>Barnum (or Forer) effect</strong>. We want to find out whether this can lead people to see symptoms in themselves and to feel that they might have a condition. We did not tell you this at the start because knowing it could have changed your answers.</p>
+      <p>We are examining whether the <strong>way health information is phrased</strong> affects how much people recognise symptoms in themselves. Participants see one of two versions of the materials. In one version, the recordings and the article speak to you directly (“you start the day with a clear plan…”, “Have you recognised your own week?”). In the other version, the very same content describes “an adult with ADHD”.</p>
+      <p>Short health videos and podcasts on social media often use this direct, personal style. Descriptions that are general enough to fit almost anyone tend to feel personally accurate – a phenomenon known as the <strong>Barnum (or Forer) effect</strong>. We want to find out whether this can lead people to see symptoms in themselves and to feel that they might have a condition. We did not tell you this at the start because knowing it could have changed your answers.</p>
+      <p>The recordings were prepared for this study, and the voices in them were generated with text-to-speech software.</p>
 
       <h3>Important</h3>
       <p>The difficulties described in the materials – getting distracted, putting things off, forgetting, feeling restless or impatient – are <strong>very common</strong>. Almost everyone experiences them from time to time, especially when tired, stressed or busy. <strong>Recognising yourself in such descriptions does not mean that you have ADHD.</strong></p>
