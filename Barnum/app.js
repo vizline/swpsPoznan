@@ -33,7 +33,7 @@
     timings: {},                 // ms spent on each page
     media: {},                   // audio playback / reading info
     selfId: {},                  // audio1, article, audio2  (1–5)
-    asrs: {}, asrsTotal: null, asrsPositive: null, asrsShaded: null, asrsShadedPositive: null,
+    asrs: {}, asrsTotal: null, asrsPositive: null, asrsSymptomCount: null, asrsSymptomPositive: null,
     css12: {}, css12Order: [],
     suspicion: null,
     finishedAt: null
@@ -413,40 +413,33 @@
     page.card.append(el("div", { class: "actions" }, btn));
   }
 
-  /* ---------- ASRS v1.1 screener: one page, original order, grid as on the official form ---------- */
+  /* ---------- ASRS v1.1 screener: all six items on one page, original order, site style ---------- */
   function asrsPage() {
     const Q = S.asrs;
-    const page = textPage(Q.title, "");
-    page.card.append(el("div", { class: "asrs-instr", html: markPlaceholders(Q.instructions) }));
-    const table = el("table", { class: "asrs" + (Q.showShading ? " shaded" : "") });
-    const head = el("tr", {}, el("th", { class: "asrs-q", text: "" }), ...Q.options.map(o => el("th", { scope: "col", text: o })));
-    table.append(el("thead", {}, head));
-    const body = el("tbody");
+    const page = textPage(Q.title, Q.instructions);
     const btn = button("Next", () => {
-      const v = Q.items.map(it => D.asrs[it.id]);
-      D.asrsTotal = v.reduce((a, b) => a + b, 0);
+      D.asrsTotal = Q.items.reduce((sum, it) => sum + D.asrs[it.id], 0);
       D.asrsPositive = D.asrsTotal >= 14;
-      D.asrsShaded = Q.items.filter(it => D.asrs[it.id] >= it.shadedFrom).length;
-      D.asrsShadedPositive = D.asrsShaded >= 4;
+      D.asrsSymptomCount = Q.items.filter(it => D.asrs[it.id] >= it.positiveFrom).length;
+      D.asrsSymptomPositive = D.asrsSymptomCount >= 4;
       next();
     });
     btn.disabled = true;
     Q.items.forEach((it, i) => {
-      const tr = el("tr", {}, el("th", { scope: "row", class: "asrs-q" }, el("span", { class: "n", text: (i + 1) + "." }), el("span", { html: markPlaceholders(it.text) })));
+      const row = el("div", { class: "likert", role: "radiogroup", "aria-label": it.text });
       Q.options.forEach((o, k) => {
-        const id = `${it.id}_${k}`;
-        const r = el("input", { type: "radio", name: it.id, id, value: k, "aria-label": `${i + 1}. ${o}` });
-        r.addEventListener("change", () => {
+        const b = el("button", { type: "button", role: "radio", "aria-checked": "false" }, el("span", { class: "l", text: o }));
+        b.addEventListener("click", () => {
+          row.querySelectorAll("button").forEach(x => { x.classList.remove("selected"); x.setAttribute("aria-checked", "false"); });
+          b.classList.add("selected"); b.setAttribute("aria-checked", "true");
           D.asrs[it.id] = k;
-          tr.classList.add("done");
           btn.disabled = Q.items.some(x => D.asrs[x.id] == null);
         });
-        tr.append(el("td", { class: k >= it.shadedFrom ? "sh" : "" }, el("label", { for: id }, r, el("span", { class: "box" }))));
+        row.append(b);
       });
-      body.append(tr);
+      page.card.append(el("div", { class: "asrs-item" }, el("p", { class: "asrs-q" }, el("span", { class: "n", text: (i + 1) + "." }), document.createTextNode(it.text)), row));
     });
-    table.append(body);
-    page.card.append(el("div", { class: "asrs-wrap" }, table), el("p", { class: "asrs-copy", text: Q.copyright }), el("div", { class: "actions" }, btn));
+    page.card.append(el("div", { class: "actions" }, btn));
   }
 
   function cssIntroPage() {
@@ -493,15 +486,37 @@
   function debriefPage() {
     const B = S.debrief;
     const page = textPage(B.title, B.html);
-    page.card.append(el("div", { class: "actions" }, button(B.finishButton, () => {
+    const fin = button(B.finishButton, async () => {
+      fin.disabled = true; fin.textContent = "Saving…";
       D.finishedAt = new Date().toISOString();
+      await saveData("complete");
       next();
-    })));
+    });
+    page.card.append(el("div", { class: "actions" }, fin));
   }
 
   function thankYouPage() {
-    const page = textPage(S.thankYou.title, S.thankYou.html);
+    leaveOk = true;
+    const failed = D.saveStatus === "failed";
+    const page = textPage(S.thankYou.title, failed ? "" : S.thankYou.html);
     progressFill.style.width = "100%";
+    if (failed) {
+      page.card.append(el("p", { class: "lead", text: "Your responses could not be saved because of a connection problem." }));
+      const retry = button("Try again", async () => {
+        retry.disabled = true; retry.textContent = "Saving…";
+        await saveData("complete");
+        app.innerHTML = ""; thankYouPage();
+      });
+      page.card.append(el("p", { text: "Please check your internet connection and click “Try again”. Do not close this page yet." }), el("div", { class: "actions" }, retry));
+    } else {
+      const code = S.settings.prolificCompletionCode;
+      if (code) {
+        const url = "https://app.prolific.com/submissions/complete?cc=" + encodeURIComponent(code);
+        page.card.append(el("p", { text: "You will now be taken back to Prolific to complete your submission." }),
+          el("div", { class: "actions" }, el("a", { class: "btn", href: url, text: "Return to Prolific" })));
+        if (!DEBUG) setTimeout(() => { location.href = url; }, 3000);
+      }
+    }
     console.log("STUDY DATA", D);
     if (DEBUG) page.card.append(el("pre", { class: "debug-json", text: JSON.stringify(D, null, 2) }));
   }
@@ -570,12 +585,50 @@
     D.timings[stepKey(stepIdx)] = Math.round(performance.now() - stepStart);
     D.finishedAt = new Date().toISOString();
     leaveOk = true;
+    saveData("excluded");
     app.innerHTML = "";
     window.scrollTo(0, 0);
     const X = S.exclusion[reason];
     textPage(X.title, X.html);
     console.log("STUDY DATA (excluded)", D);
     if (DEBUG) app.querySelector(".card").append(el("pre", { class: "debug-json", text: JSON.stringify(D, null, 2) }));
+  }
+
+  /* ================= saving data (Google Sheets via Apps Script) ================= */
+
+  // one flat row: nested keys joined with "_", lists as JSON text
+  function flatten(obj, prefix = "", out = {}) {
+    for (const [k, v] of Object.entries(obj)) {
+      const key = prefix ? prefix + "_" + k : k;
+      if (v === null || v === undefined) out[key] = "";
+      else if (Array.isArray(v)) out[key] = JSON.stringify(v);
+      else if (typeof v === "object") flatten(v, key, out);
+      else out[key] = v;
+    }
+    return out;
+  }
+
+  async function saveData(status) {
+    const url = S.settings.dataEndpoint;
+    D.status = status;
+    const css = S.css12.items.map(it => D.css12[it.id]);
+    D.css12Total = css.every(v => v != null) ? css.reduce((a, b) => a + b, 0) : null;
+    if (!url) { D.saveStatus = "not configured"; console.warn("dataEndpoint is empty – data not saved"); return; }
+    D.saveAttempts = (D.saveAttempts || 0);
+    const payload = () => JSON.stringify({ token: S.settings.dataToken, row: flatten(Object.assign({}, D, { urlParams: JSON.stringify(D.urlParams) })), raw: JSON.stringify(D) });
+    for (let i = 0; i < 3; i++) {
+      D.saveAttempts++;
+      try {
+        const res = await fetch(url, { method: "POST", body: payload(), redirect: "follow" });   // text/plain → no CORS preflight
+        const j = await res.json();
+        if (j.status === "ok") { D.saveStatus = "saved"; return; }
+        D.saveError = j.message || "unknown";
+      } catch (e) { D.saveError = String(e); }
+      await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+    }
+    // last resort: send without being able to read the reply
+    try { await fetch(url, { method: "POST", body: payload(), mode: "no-cors", keepalive: true }); D.saveStatus = "sent (unconfirmed)"; }
+    catch (e) { D.saveStatus = "failed"; }
   }
 
   /* ================= components ================= */

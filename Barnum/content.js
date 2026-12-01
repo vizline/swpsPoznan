@@ -38,7 +38,19 @@ window.STUDY = {
 
     // Sound check (after the instructions): a spoken letter is played, the participant presses that key.
     // Wrong answer -> a different letter; after maxAttempts wrong answers the participant is excluded.
-    soundCheck: { letters: ["H", "K", "L", "O", "R", "W"], file: "media/soundcheck/{L}.m4a", maxAttempts: 3 }
+    soundCheck: { letters: ["H", "K", "L", "O", "R", "W"], file: "media/soundcheck/{L}.m4a", maxAttempts: 3 },
+
+    // ---- Saving data to Google Sheets (Apps Script web app) ----
+    // Paste the Web app URL from Apps Script (Deploy → New deployment → Web app) between the quotes.
+    // While it is empty, nothing is saved (handy for piloting).
+    dataEndpoint: "",
+    // Must be identical to TOKEN in the Apps Script code (filters out random requests; not a password).
+    dataToken: "barnum-2026",
+
+    // ---- Prolific ----
+    // Completion code from Prolific (Study → "Completion paths"). When set, the last page sends participants
+    // back to Prolific automatically: https://app.prolific.com/submissions/complete?cc=CODE
+    prolificCompletionCode: ""
   },
 
   /* ---------- 0. device check (shown instead of the consent page) ---------- */
@@ -172,30 +184,26 @@ window.STUDY = {
   },
 
   /* ---------- 5. ASRS v1.1 Screener (6 items; Kessler et al., 2005) ----------
-     Free to use with attribution, but must be used UNALTERED: same items, order, response options, scoring
-     and shading as the official form (electronic administration is allowed).
-     Item wording and instructions must be copied exactly from the official form:
-     https://www.hcp.med.harvard.edu/ncs/ftpdir/adhd/6Q_ASRS_English.pdf
-     Scoring stored in the data:
-       - asrsTotal 0–24 (Never=0 … Very often=4), screen positive if >= 14  (scoring update, Kessler et al., 2007)
-       - asrsShaded 0–6 = number of answers in the shaded boxes, screen positive if >= 4  (original rule)
-     `shadedFrom` = index of the first shaded response option (0 = Never … 4 = Very often). */
+     Official items, order and response options (free to use with attribution; attribution is in the debriefing).
+     Shown in the site's own style, all six on one page, in the original order.
+     Scores saved in the data:
+       asrsTotal 0–24 (Never=0 … Very often=4), positive if >= 14 (Harvard scoring update; Kessler et al., 2007)
+       asrsSymptomCount 0–6 (items at/above their threshold), positive if >= 4 (original screener rule)
+     `positiveFrom` = first response counted as a symptom (2 = Sometimes, 3 = Often), as on the official form. */
   asrs: {
-    title: "Adult ADHD Self-Report Scale (ASRS v1.1) Screener",
-    // Official instructions; "place an X in the box" -> "select the box" for online use; the line about handing
-    // the form to a healthcare professional is omitted (not applicable in a study).
-    instructions: `<p>Please answer the questions below, rating yourself on each of the criteria shown using the scale on the right side of the page. As you answer each question, select the box that best describes how you have felt and conducted yourself <strong>over the past 6 months</strong>.</p>`,
+    title: "Attention and activity",
+    // Official instructions; "place an X in the box" -> "select the answer"; the scale position and the
+    // line about a healthcare professional are omitted (not applicable online).
+    instructions: `<p class="lead">Please answer the questions below, rating yourself on each of the criteria shown. As you answer each question, select the answer that best describes how you have felt and conducted yourself <strong>over the past 6 months</strong>.</p>`,
     options: ["Never", "Rarely", "Sometimes", "Often", "Very Often"],
-    showShading: true,
     items: [
-      { id: "asrs1", shadedFrom: 2, text: "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?" },
-      { id: "asrs2", shadedFrom: 2, text: "How often do you have difficulty getting things in order when you have to do a task that requires organization?" },
-      { id: "asrs3", shadedFrom: 2, text: "How often do you have problems remembering appointments or obligations?" },
-      { id: "asrs4", shadedFrom: 3, text: "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?" },
-      { id: "asrs5", shadedFrom: 3, text: "How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?" },
-      { id: "asrs6", shadedFrom: 3, text: "How often do you feel overly active and compelled to do things, like you were driven by a motor?" }
-    ],
-    copyright: "ASRS v1.1 Screener © New York University and President and Fellows of Harvard College. Kessler, R. C., et al. (2005). The World Health Organization Adult ADHD Self-Report Scale (ASRS). Psychological Medicine, 35(2), 245–256."
+      { id: "asrs1", positiveFrom: 2, text: "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?" },
+      { id: "asrs2", positiveFrom: 2, text: "How often do you have difficulty getting things in order when you have to do a task that requires organization?" },
+      { id: "asrs3", positiveFrom: 2, text: "How often do you have problems remembering appointments or obligations?" },
+      { id: "asrs4", positiveFrom: 3, text: "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?" },
+      { id: "asrs5", positiveFrom: 3, text: "How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?" },
+      { id: "asrs6", positiveFrom: 3, text: "How often do you feel overly active and compelled to do things, like you were driven by a motor?" }
+    ]
   },
 
   /* ---------- 6. CSS-12 (McElroy et al., 2019), random order ---------- */
@@ -256,6 +264,8 @@ window.STUDY = {
 
       <h3>Withdrawing your data</h3>
       <p>Now that you know the real aim of the study, you may decide that you do not want your responses to be used. If so, please send a message to the researcher through <strong>Prolific’s messaging system</strong> and ask for your data to be deleted. Your responses are linked only to your Prolific ID, so we will be able to find and delete them.</p>
+
+      <p class="small-print">The questionnaire about attention and activity was the Adult ADHD Self-Report Scale (ASRS v1.1) Screener, © New York University and President and Fellows of Harvard College; Kessler, R. C., et al. (2005), <em>Psychological Medicine, 35</em>(2), 245–256. It is a screening tool, not a diagnosis.</p>
 
       <h3>Contact</h3>
       <p>If you have any questions or comments, please contact the researcher, dr Maciej Kościelniak, through Prolific’s messaging system or by e-mail: <a href="mailto:mkoscielniak@swps.edu.pl">mkoscielniak@swps.edu.pl</a>.</p>

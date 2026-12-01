@@ -345,21 +345,11 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3
 .key-box.bad { border: 2px solid #b0413e; color: #b0413e; background: #fbefee; }
 .sc-feedback { margin: 18px 0 0; min-height: 1.6em; font-weight: 500; }
 
-/* ---------- ASRS v1.1 screener grid ---------- */
-.asrs-instr { margin-bottom: 18px; }
-.asrs-wrap { overflow-x: auto; }
-table.asrs { width: 100%; border-collapse: collapse; font-size: 15.5px; }
-table.asrs th, table.asrs td { border-bottom: 1px solid var(--line); padding: 10px 6px; }
-table.asrs thead th { font-size: 13px; font-weight: 600; color: var(--muted); text-align: center; vertical-align: bottom; width: 86px; line-height: 1.25; }
-table.asrs .asrs-q { text-align: left; font-weight: 500; width: auto; line-height: 1.45; padding-right: 16px; }
-table.asrs .asrs-q .n { color: var(--muted); margin-right: 8px; font-weight: 600; }
-table.asrs td { text-align: center; }
-table.asrs.shaded td.sh { background: #e3e3e0; }
-table.asrs label { display: grid; place-items: center; min-height: 40px; cursor: pointer; }
-table.asrs input { position: absolute; opacity: 0; pointer-events: none; }
-table.asrs .box { width: 24px; height: 24px; border: 2px solid #8d979e; border-radius: 4px; background: #fff; display: grid; place-items: center; }
-table.asrs input:checked + .box { border-color: var(--accent); background: var(--accent); }
-table.asrs input:checked + .box::after { content: "✕"; color: #fff; font-weight: 700; font-size: 15px; line-height: 1; }
-table.asrs input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
-table.asrs tbody tr:hover { background: rgba(31, 92, 115, .03); }
-.asrs-copy { font-size: 12.5px; color: var(--muted); margin-top: 16px; }
+/* ---------- ASRS v1.1 screener (site style) ---------- */
+.asrs-item { padding: 20px 0 22px; border-bottom: 1px solid var(--line); }
+.asrs-item:first-of-type { margin-top: 10px; }
+.asrs-q { font-size: 17.5px; font-weight: 600; line-height: 1.45; margin: 0 0 12px; }
+.asrs-q .n { color: var(--accent); margin-right: 8px; }
+.asrs-item .likert { margin-top: 0; }
+.small-print { font-size: 13px; color: var(--muted); margin-top: 22px; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
