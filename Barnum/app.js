@@ -99,6 +99,7 @@
   const steps = [
     consentPage,
     instructionPage,
+    soundCheckPage,
     () => audioPage("audio1", "a1", 1),
     () => selfIdPage("audio1", "audio", "After recording 1"),
     articleIntroPage,
@@ -115,6 +116,7 @@
     thankYouPage
   ];
   let stepIdx = -1;
+  let leaveOk = false;          // true once the participant is excluded (no "leave page?" warning)
   let stepStart = 0;
   let cleanup = null;
 
@@ -131,12 +133,12 @@
     steps[stepIdx]();
     app.focus({ preventScroll: true });
   }
-  const stepKeys = ["consent", "instruction", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2", "q_audio2",
+  const stepKeys = ["consent", "instruction", "soundCheck", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2", "q_audio2",
                     "adhdIntro", "adhdItems", "cssIntro", "cssItems", "suspicion", "debrief", "thanks"];
   const stepKey = i => stepKeys[i] || "step" + i;
 
   window.addEventListener("beforeunload", e => {
-    if (stepIdx > 0 && stepIdx < steps.length - 1) { e.preventDefault(); e.returnValue = ""; }
+    if (!leaveOk && stepIdx > 0 && stepIdx < steps.length - 1) { e.preventDefault(); e.returnValue = ""; }
   });
 
   /* ================= pages ================= */
@@ -495,6 +497,78 @@
     progressFill.style.width = "100%";
     console.log("STUDY DATA", D);
     if (DEBUG) page.card.append(el("pre", { class: "debug-json", text: JSON.stringify(D, null, 2) }));
+  }
+
+  /* ---------- sound check: hear a spoken letter, press that key ---------- */
+  function soundCheckPage() {
+    const C = S.soundCheck, cfg = S.settings.soundCheck;
+    const R = D.soundCheck = { passed: false, attempts: [], plays: 0 };
+    const page = textPage(C.title, C.html);
+    const pool = shuffle(cfg.letters.slice());
+    let letter = null, played = false, done = false, audio = null;
+    cfg.letters.forEach(l => { const a = new Audio(); a.preload = "auto"; a.src = cfg.file.replace("{L}", l); });   // warm the cache
+
+    const playBtn = button("▶  Play the letter", () => play());
+    const keyBox = el("div", { class: "key-box", "aria-live": "polite", text: "?" });
+    const feedback = el("p", { class: "sc-feedback", "aria-live": "polite" });
+    const attemptsNote = el("p", { class: "prompt", style: "margin:6px 0 0" });
+    const nextBtn = button("Continue", () => next());
+    nextBtn.classList.add("hidden");
+    page.card.append(el("div", { class: "sc-row" }, playBtn, keyBox), feedback, attemptsNote, el("div", { class: "actions" }, nextBtn));
+
+    const newLetter = () => {
+      letter = pool[R.attempts.length % pool.length];
+      played = false; keyBox.textContent = "?"; keyBox.className = "key-box";
+      attemptsNote.textContent = R.attempts.length ? `Attempt ${R.attempts.length + 1} of ${cfg.maxAttempts}` : "";
+    };
+    function play() {
+      if (done) return;
+      if (audio) audio.pause();
+      audio = new Audio(cfg.file.replace("{L}", letter));
+      audio.play().then(() => { R.plays++; played = true; feedback.textContent = "Now press the letter you heard on your keyboard."; })
+        .catch(() => { feedback.textContent = "The sound could not be played – please click the button again."; });
+    }
+    const onKey = e => {
+      if (done || e.ctrlKey || e.metaKey || e.altKey || !/^[a-z]$/i.test(e.key)) return;
+      e.preventDefault();
+      if (!played) { feedback.textContent = "Please play the sound first."; return; }
+      const resp = e.key.toUpperCase(), ok = resp === letter;
+      R.attempts.push({ letter, response: resp, correct: ok });
+      keyBox.textContent = resp;
+      if (ok) {
+        done = true; R.passed = true;
+        keyBox.classList.add("ok");
+        feedback.textContent = "✓ Correct – your sound works. Thank you!";
+        playBtn.disabled = true;
+        nextBtn.classList.remove("hidden"); nextBtn.classList.add("reveal"); nextBtn.focus({ preventScroll: true });
+      } else if (R.attempts.length >= cfg.maxAttempts) {
+        done = true;
+        excludePage("soundCheck");
+      } else {
+        keyBox.classList.add("bad");
+        feedback.textContent = "That was not the letter we played. Please check that your sound is on and the volume is up, then play the next letter.";
+        setTimeout(() => { if (!done) newLetter(); }, 900);
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    cleanup = () => { document.removeEventListener("keydown", onKey); if (audio) audio.pause(); };
+    newLetter();
+    if (DEBUG) debugSkip(() => { R.skippedInDebug = true; next(); });
+  }
+
+  /* participant cannot continue (e.g. failed sound check): end the study here */
+  function excludePage(reason) {
+    if (cleanup) { cleanup(); cleanup = null; }
+    D.excluded = reason;
+    D.timings[stepKey(stepIdx)] = Math.round(performance.now() - stepStart);
+    D.finishedAt = new Date().toISOString();
+    leaveOk = true;
+    app.innerHTML = "";
+    window.scrollTo(0, 0);
+    const X = S.exclusion[reason];
+    textPage(X.title, X.html);
+    console.log("STUDY DATA (excluded)", D);
+    if (DEBUG) app.querySelector(".card").append(el("pre", { class: "debug-json", text: JSON.stringify(D, null, 2) }));
   }
 
   /* ================= components ================= */

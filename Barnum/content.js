@@ -34,7 +34,11 @@ window.STUDY = {
     },
 
     // What the phone screen shows while a recording plays (same in both conditions)
-    podcast: { show: "Health Talks", episode: "ADHD in adults" }
+    podcast: { show: "Health Talks", episode: "ADHD in adults" },
+
+    // Sound check (after the instructions): a spoken letter is played, the participant presses that key.
+    // Wrong answer -> a different letter; after maxAttempts wrong answers the participant is excluded.
+    soundCheck: { letters: ["H", "K", "L", "O", "R", "W"], file: "media/soundcheck/{L}.m4a", maxAttempts: 3 }
   },
 
   /* ---------- 0. device check (shown instead of the consent page) ---------- */
@@ -103,6 +107,25 @@ window.STUDY = {
         <li>Please complete the study in one sitting, in a quiet place.</li>
       </ul>
     `
+  },
+
+  /* ---------- 2a. sound check ---------- */
+  soundCheck: {
+    title: "Sound check",
+    html: `
+      <p class="lead">Before we start, let’s make sure you can hear the recordings.</p>
+      <p>Click the button to hear a letter, then <strong>press that letter on your keyboard</strong>. You can play the sound again if you need to.</p>
+    `
+  },
+  exclusion: {
+    soundCheck: {
+      title: "Unfortunately, you cannot take part",
+      html: `
+        <p class="lead">This study requires listening to audio recordings, and the sound check was not successful.</p>
+        <p>Please <strong>return the study on Prolific</strong> (do not submit it as completed). Thank you for your interest!</p>
+        <p>If you believe this is a mistake, you can contact the researcher through Prolific’s messaging system.</p>
+      `
+    }
   },
 
   /* ---------- 3a. screen before the article (shown for `seconds`, then moves on automatically) ---------- */
