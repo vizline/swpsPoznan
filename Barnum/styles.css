@@ -254,12 +254,14 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3
   user-select: none;
 }
 .screen.tablet-screen { left: 2.85%; right: 6.0%; top: 2.7%; bottom: 2.2%; border-radius: .8cqw; }
-.tablet .article-scroll { padding: 3.6cqw 0 3cqw; }
-.tablet .art-inner { max-width: 64ch; margin: 0 auto; padding: 0 5cqw; }
-.tablet .art-kicker { font-size: max(10px, 1.15cqw); margin-bottom: .9cqw; }
-.tablet .art-title { font-size: max(18px, 3.2cqw); margin-bottom: 1cqw; }
-.tablet .art-meta { font-size: max(10px, 1.1cqw); padding-bottom: 1.4cqw; margin-bottom: 1.8cqw; }
-.tablet .art-body p { font-size: max(13px, 1.72cqw); line-height: 1.6; margin-bottom: 1.3cqw; }
+.article-scroll.measure { visibility: hidden; pointer-events: none; }
+/* wide text column filling the tablet screen; --k is lowered by app.js (fitArticle) only if the text would not fit */
+.tablet .article-scroll { padding: 2.6cqw 0 2.2cqw; --k: 1; }
+.tablet .art-inner { max-width: none; margin: 0; padding: 0 4.2cqw; }
+.tablet .art-kicker { font-size: max(10px, calc(1.1cqw * var(--k))); margin-bottom: calc(.6cqw * var(--k)); }
+.tablet .art-title { font-size: max(18px, calc(2.9cqw * var(--k))); margin-bottom: calc(.7cqw * var(--k)); }
+.tablet .art-meta { font-size: max(10px, calc(1.05cqw * var(--k))); padding-bottom: calc(1cqw * var(--k)); margin-bottom: calc(1.4cqw * var(--k)); }
+.tablet .art-body p { font-size: max(13px, calc(1.78cqw * var(--k))); line-height: 1.55; margin-bottom: calc(1.1cqw * var(--k)); }
 .tablet .art-end { display: none; }
 .tablet .art-body p:last-child { margin-bottom: 0; }
 .rotate-tip { display: none; }

@@ -331,15 +331,21 @@
     stage.append(el("div", { class: "stage-label", text: "Short article" }));
     const { phone, screen } = tabletShell();
     screen.classList.add("article");
-    const scroller = el("div", { class: "article-scroll" });
-    scroller.append(el("div", { class: "art-inner" },
-      el("div", { class: "art-kicker", text: A.kicker }),
-      el("h2", { class: "art-title", text: A.title }),
-      el("div", { class: "art-meta", text: "1 min read" }),
-      el("div", { class: "art-body" }, ...paras.map(p => el("p", { text: p }))),
-      el("div", { class: "art-end", text: "• • •" })
-    ));
-    screen.append(scroller);
+    const articleBox = texts => {
+      const box = el("div", { class: "article-scroll" });
+      box.append(el("div", { class: "art-inner" },
+        el("div", { class: "art-kicker", text: A.kicker }),
+        el("h2", { class: "art-title", text: A.title }),
+        el("div", { class: "art-meta", text: "1 min read" }),
+        el("div", { class: "art-body" }, ...texts.map(p => el("p", { text: p }))),
+        el("div", { class: "art-end", text: "• • •" })
+      ));
+      return box;
+    };
+    const scroller = articleBox(paras);
+    // invisible copies of BOTH versions, used only to pick one font size that fits both conditions
+    const twins = ["self", "neutral"].map(c => { const t = articleBox(A[c]); t.classList.add("measure"); t.setAttribute("aria-hidden", "true"); return t; });
+    screen.append(scroller, ...twins);
     stage.append(phone);
     const nextBtn = button("Next", () => { info.readingMs = Math.round(performance.now() - t0); next(); });
     nextBtn.disabled = true;
@@ -347,7 +353,21 @@
     const rotateTip = el("div", { class: "hint rotate-tip", text: "Tip: turning your phone sideways makes the article easier to read." });
     stage.append(el("div", { class: "actions" }, nextBtn), hint, rotateTip);
     app.append(stage);
+    // fit the whole article on the tablet screen: largest font scale between 75 % and 120 % that needs no scrolling
+    const fitArticle = () => {
+      // same font scale in both conditions: the largest that lets the longer version fit
+      const fits = k => twins.every(t => { t.style.setProperty("--k", k); return t.scrollHeight <= t.clientHeight + 2; });
+      let k = 1.2;
+      while (!fits(k) && k > 0.75) k = Math.round((k - 0.025) * 1000) / 1000;
+      scroller.style.setProperty("--k", k);
+      info.fontScale = k;
+      info.fitsWithoutScrolling = scroller.scrollHeight <= scroller.clientHeight + 2;
+      if (info.fitsWithoutScrolling) onScroll();
+    };
+    window.addEventListener("resize", fitArticle);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (document.body.contains(stage)) fitArticle(); });
     requestAnimationFrame(() => {
+      fitArticle();
       if (scroller.scrollHeight > scroller.clientHeight + 12 && nextBtn.disabled)
         hint.textContent = "Please read the whole article (scroll down inside the tablet).";
     });
@@ -362,7 +382,6 @@
       if (!scrollOk && atEnd()) { scrollOk = true; info.scrolledToEndMs = Math.round(performance.now() - t0); check(); }
     };
     scroller.addEventListener("scroll", onScroll, { passive: true });
-    requestAnimationFrame(onScroll); // text may fit without scrolling
     // visible countdown on the Next button
     const total = S.settings.minReadingSeconds * 1000;
     nextBtn.classList.add("counting");
@@ -379,7 +398,7 @@
     };
     const timer = setInterval(tick, 200);
     tick();
-    cleanup = () => clearInterval(timer);
+    cleanup = () => { clearInterval(timer); window.removeEventListener("resize", fitArticle); };
 
     if (DEBUG) debugSkip(() => { info.skippedInDebug = true; next(); });
   }
