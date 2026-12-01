@@ -11,7 +11,7 @@ window.STUDY = {
     // "manual"  -> participant/researcher picks the condition on the instruction page (pilot)
     // "random"  -> condition assigned at random (50/50)
     // The URL parameter ?cond=self or ?cond=neutral always overrides this.
-    conditionMode: "manual",
+    conditionMode: "random",
 
     // Desktop/laptop only: phones and tablets are blocked, and so are browser windows narrower than this
     // (checked once, before the consent page). Add ?device=any to the link to bypass the check when piloting.
@@ -43,14 +43,14 @@ window.STUDY = {
     // ---- Saving data to Google Sheets (Apps Script web app) ----
     // Paste the Web app URL from Apps Script (Deploy → New deployment → Web app) between the quotes.
     // While it is empty, nothing is saved (handy for piloting).
-    dataEndpoint: "",
+    dataEndpoint: "https://script.google.com/macros/s/AKfycbwTGMh3FN-ujyDGtGF9e5ikd9EQVcp5tq9qVSdF7wCAHqu1Gr0EzPa9cHC8bORrbUPK/exec",
     // Must be identical to TOKEN in the Apps Script code (filters out random requests; not a password).
     dataToken: "barnum-2026",
 
     // ---- Prolific ----
     // Completion code from Prolific (Study → "Completion paths"). When set, the last page sends participants
     // back to Prolific automatically: https://app.prolific.com/submissions/complete?cc=CODE
-    prolificCompletionCode: ""
+    prolificCompletionCode: "C1KZTJ1E"
   },
 
   /* ---------- 0. device check (shown instead of the consent page) ---------- */
@@ -81,7 +81,7 @@ window.STUDY = {
       <p>The study is conducted by dr Maciej Kościelniak, Institute of Psychology, Faculty of Psychology and Law, SWPS University (Poznań, Poland).</p>
 
       <h3>What will I be asked to do?</h3>
-      <p>You will listen to two short audio recordings and read one short article about ADHD in adults. After each of them you will answer a brief question, and at the end you will complete a few short questionnaires about how you feel and about your online habits. The study takes about <strong>[10] minutes</strong>. You will need sound (speakers or headphones).</p>
+      <p>You will listen to two short audio recordings and read one short article about ADHD in adults. After each of them you will answer a brief question, and at the end you will complete a few short questionnaires about how you feel and about your online habits. The study takes about <strong>10 minutes</strong>. You will need sound (speakers or headphones).</p>
       <p>Some details of the study’s aims will be explained at the end. Knowing them in advance could influence your answers.</p>
 
       <h3>Who can take part?</h3>
