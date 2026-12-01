@@ -1,6 +1,6 @@
 /* =====================================================================
    BARNUM / ADHD STUDY — study logic
-   Flow: consent → instruction (+condition) → recording 1 → Q → article → Q
+   Flow: instruction → sound check → recording 1 → Q → article → Q
          → recording 2 → Q → ADHD symptoms in general (sliders) → CSS-12 (carousel)
          → suspicion probe → debriefing → thank you
    Responses are collected in the object `D` (not saved anywhere yet).
@@ -29,7 +29,7 @@
     conditionAssignment: null,   // "manual" | "random" | "url"
     voice: null,                 // "female" | "male"
     voiceAssignment: null,       // "random" | "url"
-    consentAt: null,
+    consent: "given on Prolific before starting",
     timings: {},                 // ms spent on each page
     media: {},                   // audio playback / reading info
     selfId: {},                  // audio1, article, audio2  (1–5)
@@ -97,7 +97,6 @@
 
   /* ---------- flow ---------- */
   const steps = [
-    consentPage,
     instructionPage,
     soundCheckPage,
     () => audioPage("audio1", "a1", 1),
@@ -132,7 +131,7 @@
     steps[stepIdx]();
     app.focus({ preventScroll: true });
   }
-  const stepKeys = ["consent", "instruction", "soundCheck", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2", "q_audio2",
+  const stepKeys = ["instruction", "soundCheck", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2", "q_audio2",
                     "asrs", "cssIntro", "cssItems", "suspicion", "debrief", "thanks"];
   const stepKey = i => stepKeys[i] || "step" + i;
 
@@ -141,21 +140,6 @@
   });
 
   /* ================= pages ================= */
-
-  function consentPage() {
-    const page = textPage(S.consent.title, S.consent.html);
-    const label = el("label", { class: "consent-check" });
-    const cb = el("input", { type: "checkbox", id: "consentCb" });
-    label.append(cb, el("span", { html: S.consent.checkbox }));
-    page.card.append(label);
-    const actions = el("div", { class: "actions" });
-    page.card.append(actions);
-    const btn = button("Next", () => { D.consentAt = new Date().toISOString(); next(); });
-    cb.addEventListener("change", () => {
-      actions.innerHTML = "";
-      if (cb.checked) { btn.classList.add("reveal"); actions.append(btn); }
-    });
-  }
 
   function instructionPage() {
     const page = textPage(S.instruction.title, S.instruction.html);

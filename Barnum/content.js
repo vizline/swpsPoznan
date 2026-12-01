@@ -14,7 +14,7 @@ window.STUDY = {
     conditionMode: "random",
 
     // Desktop/laptop only: phones and tablets are blocked, and so are browser windows narrower than this
-    // (checked once, before the consent page). Add ?device=any to the link to bypass the check when piloting.
+    // (checked once, before the first page). Add ?device=any to the link to bypass the check when piloting.
     minWindowWidth: 1000,
 
     minReadingSeconds: 40,      // article: "Next" is enabled only after this time AND scrolling to the end
@@ -53,7 +53,7 @@ window.STUDY = {
     prolificCompletionCode: "C1KZTJ1E"
   },
 
-  /* ---------- 0. device check (shown instead of the consent page) ---------- */
+  /* ---------- 0. device check (shown instead of the first page) ---------- */
   deviceGate: {
     mobile: {
       title: "Please use a computer",
@@ -71,36 +71,7 @@ window.STUDY = {
     }
   },
 
-  /* ---------- 1. informed consent (DRAFT — check against the ethics-committee template) ---------- */
-  consent: {
-    title: "Information for participants and informed consent",
-    html: `
-      <p class="lead">You are invited to take part in a study on how people perceive short popular-science materials about ADHD in adults.</p>
-
-      <h3>Who is conducting the study?</h3>
-      <p>The study is conducted by dr Maciej Kościelniak, Institute of Psychology, Faculty of Psychology and Law, SWPS University (Poznań, Poland).</p>
-
-      <h3>What will I be asked to do?</h3>
-      <p>You will listen to two short audio recordings and read one short article about ADHD in adults. After each of them you will answer a brief question, and at the end you will complete a few short questionnaires about how you feel and about your online habits. The study takes about <strong>10 minutes</strong>. You will need sound (speakers or headphones).</p>
-      <p>Some details of the study’s aims will be explained at the end. Knowing them in advance could influence your answers.</p>
-
-      <h3>Who can take part?</h3>
-      <p>Adults aged 18 or over.</p>
-
-      <h3>Is participation voluntary?</h3>
-      <p>Yes. You can stop at any time, without giving a reason and without any consequences, simply by closing this browser window. Responses from unfinished sessions will not be analysed.</p>
-
-      <h3>Are there any risks or benefits?</h3>
-      <p>The risks are minimal and do not exceed those of everyday life. The materials describe difficulties commonly associated with ADHD, and some people may find themselves reflecting on their own concentration or organisation. The materials are not a diagnostic tool. There are no direct benefits for you, but your participation will help us understand how people respond to health information in the media.</p>
-
-      <h3>How will my data be used?</h3>
-      <p>We do not ask for your name, e-mail address or any other information that could identify you. Your responses are stored together with your Prolific ID only, which is needed to process your participation and any request to withdraw your data; the Prolific ID will be removed from the dataset before it is analysed or shared. Your responses will be used for scientific purposes only. Results will be reported in aggregated form, and the anonymised dataset may be made available in an open-science repository (e.g., OSF).</p>
-
-      <h3>Ethical approval and contact</h3>
-      <p>The study has been approved by the Research Ethics Committee of the Faculty of Psychology and Law, SWPS University in Poznań (decision no. <strong>[____]</strong>). If you have any questions, please contact dr Maciej Kościelniak: <a href="mailto:mkoscielniak@swps.edu.pl">mkoscielniak@swps.edu.pl</a>.</p>
-    `,
-    checkbox: "I have read the information above, I am at least 18 years old, and I voluntarily agree to take part in this study."
-  },
+  /* ---------- 1. informed consent: given on Prolific (study description) before participants open this page ---------- */
 
   /* ---------- 2. instruction ---------- */
   instruction: {
