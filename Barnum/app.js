@@ -33,7 +33,7 @@
     timings: {},                 // ms spent on each page
     media: {},                   // audio playback / reading info
     selfId: {},                  // audio1, article, audio2  (1–5)
-    adhd: {}, adhdOrder: [],
+    asrs: {}, asrsTotal: null, asrsPositive: null, asrsShaded: null, asrsShadedPositive: null,
     css12: {}, css12Order: [],
     suspicion: null,
     finishedAt: null
@@ -107,8 +107,7 @@
     () => selfIdPage("article", "article", "After the article"),
     () => audioPage("audio2", "a2", 2),
     () => selfIdPage("audio2", "audio", "After recording 2"),
-    adhdIntroPage,
-    adhdCarousel,
+    asrsPage,
     cssIntroPage,
     cssCarousel,
     suspicionPage,
@@ -134,7 +133,7 @@
     app.focus({ preventScroll: true });
   }
   const stepKeys = ["consent", "instruction", "soundCheck", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2", "q_audio2",
-                    "adhdIntro", "adhdItems", "cssIntro", "cssItems", "suspicion", "debrief", "thanks"];
+                    "asrs", "cssIntro", "cssItems", "suspicion", "debrief", "thanks"];
   const stepKey = i => stepKeys[i] || "step" + i;
 
   window.addEventListener("beforeunload", e => {
@@ -414,32 +413,40 @@
     page.card.append(el("div", { class: "actions" }, btn));
   }
 
-  function adhdIntroPage() {
-    const page = textPage(S.adhd.title, S.adhd.intro);
-    page.card.append(el("div", { class: "actions" }, button("Start", () => next())));
-  }
-
-  function adhdCarousel() {
-    const items = shuffle(S.adhd.items.slice());
-    D.adhdOrder = items.map(i => i.id);
-    carousel({
-      items,
-      answers: D.adhd,
-      renderAnswer(item, slot, onAnswer) {
-        const wrap = el("div", { class: "slider-wrap" });
-        const has = D.adhd[item.id] != null;
-        const r = el("input", { type: "range", min: "0", max: "100", step: "1", value: has ? D.adhd[item.id] : 50,
-                                class: "vas" + (has ? "" : " untouched"), "aria-label": item.text + " (0 = " + S.adhd.left + ", 100 = " + S.adhd.right + ")" });
-        const mark = () => { r.classList.remove("untouched"); onAnswer(Number(r.value), false); };
-        ["input", "change", "pointerup"].forEach(ev => r.addEventListener(ev, mark));
-        r.addEventListener("keydown", e => { if (/Arrow|Home|End|Page/.test(e.key)) setTimeout(mark, 0); });
-        wrap.append(r, el("div", { class: "vas-labels" }, el("span", { text: "← " + S.adhd.left }), el("span", { text: S.adhd.right + " →" })));
-        slot.append(wrap, el("div", { class: "hint", text: has ? "" : "Tap or drag on the line to answer." }));
-        r.addEventListener("input", () => { const h = slot.querySelector(".hint"); if (h) h.textContent = ""; }, { once: true });
-      },
-      prompt: S.adhd.prompt,
-      onDone: next
+  /* ---------- ASRS v1.1 screener: one page, original order, grid as on the official form ---------- */
+  function asrsPage() {
+    const Q = S.asrs;
+    const page = textPage(Q.title, "");
+    page.card.append(el("div", { class: "asrs-instr", html: markPlaceholders(Q.instructions) }));
+    const table = el("table", { class: "asrs" + (Q.showShading ? " shaded" : "") });
+    const head = el("tr", {}, el("th", { class: "asrs-q", text: "" }), ...Q.options.map(o => el("th", { scope: "col", text: o })));
+    table.append(el("thead", {}, head));
+    const body = el("tbody");
+    const btn = button("Next", () => {
+      const v = Q.items.map(it => D.asrs[it.id]);
+      D.asrsTotal = v.reduce((a, b) => a + b, 0);
+      D.asrsPositive = D.asrsTotal >= 14;
+      D.asrsShaded = Q.items.filter(it => D.asrs[it.id] >= it.shadedFrom).length;
+      D.asrsShadedPositive = D.asrsShaded >= 4;
+      next();
     });
+    btn.disabled = true;
+    Q.items.forEach((it, i) => {
+      const tr = el("tr", {}, el("th", { scope: "row", class: "asrs-q" }, el("span", { class: "n", text: (i + 1) + "." }), el("span", { html: markPlaceholders(it.text) })));
+      Q.options.forEach((o, k) => {
+        const id = `${it.id}_${k}`;
+        const r = el("input", { type: "radio", name: it.id, id, value: k, "aria-label": `${i + 1}. ${o}` });
+        r.addEventListener("change", () => {
+          D.asrs[it.id] = k;
+          tr.classList.add("done");
+          btn.disabled = Q.items.some(x => D.asrs[x.id] == null);
+        });
+        tr.append(el("td", { class: k >= it.shadedFrom ? "sh" : "" }, el("label", { for: id }, r, el("span", { class: "box" }))));
+      });
+      body.append(tr);
+    });
+    table.append(body);
+    page.card.append(el("div", { class: "asrs-wrap" }, table), el("p", { class: "asrs-copy", text: Q.copyright }), el("div", { class: "actions" }, btn));
   }
 
   function cssIntroPage() {

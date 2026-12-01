@@ -171,25 +171,31 @@ window.STUDY = {
     ]
   },
 
-  /* ---------- 5. ADHD-related symptoms in general (slider 0–100, random order) ---------- */
-  adhd: {
-    title: "How do you usually feel?",
-    intro: `
-      <p class="lead">Below are statements about how people may feel or behave.</p>
-      <p>For each one, use the slider to show how much it applies to you <strong>in general</strong> – how you usually feel and behave in your everyday life. There are no right or wrong answers.</p>
-    `,
-    prompt: "How much does this apply to you in general?",
-    left: "Not at all",
-    right: "Very much",
+  /* ---------- 5. ASRS v1.1 Screener (6 items; Kessler et al., 2005) ----------
+     Free to use with attribution, but must be used UNALTERED: same items, order, response options, scoring
+     and shading as the official form (electronic administration is allowed).
+     Item wording and instructions must be copied exactly from the official form:
+     https://www.hcp.med.harvard.edu/ncs/ftpdir/adhd/6Q_ASRS_English.pdf
+     Scoring stored in the data:
+       - asrsTotal 0–24 (Never=0 … Very often=4), screen positive if >= 14  (scoring update, Kessler et al., 2007)
+       - asrsShaded 0–6 = number of answers in the shaded boxes, screen positive if >= 4  (original rule)
+     `shadedFrom` = index of the first shaded response option (0 = Never … 4 = Very often). */
+  asrs: {
+    title: "Adult ADHD Self-Report Scale (ASRS v1.1) Screener",
+    // Official instructions; "place an X in the box" -> "select the box" for online use; the line about handing
+    // the form to a healthcare professional is omitted (not applicable in a study).
+    instructions: `<p>Please answer the questions below, rating yourself on each of the criteria shown using the scale on the right side of the page. As you answer each question, select the box that best describes how you have felt and conducted yourself <strong>over the past 6 months</strong>.</p>`,
+    options: ["Never", "Rarely", "Sometimes", "Often", "Very Often"],
+    showShading: true,
     items: [
-      { id: "adhd1", text: "I find it hard to concentrate." },
-      { id: "adhd2", text: "I feel easily distracted." },
-      { id: "adhd3", text: "My mind feels disorganised and forgetful." },
-      { id: "adhd4", text: "I feel tension in my body." },
-      { id: "adhd5", text: "I feel an inner need for immediate movement." },
-      { id: "adhd6", text: "I feel impatient and find it hard to wait." },
-      { id: "adhd7", text: "I feel an urge to do things right away, without thinking them through." }
-    ]
+      { id: "asrs1", shadedFrom: 2, text: "How often do you have trouble wrapping up the final details of a project, once the challenging parts have been done?" },
+      { id: "asrs2", shadedFrom: 2, text: "How often do you have difficulty getting things in order when you have to do a task that requires organization?" },
+      { id: "asrs3", shadedFrom: 2, text: "How often do you have problems remembering appointments or obligations?" },
+      { id: "asrs4", shadedFrom: 3, text: "When you have a task that requires a lot of thought, how often do you avoid or delay getting started?" },
+      { id: "asrs5", shadedFrom: 3, text: "How often do you fidget or squirm with your hands or feet when you have to sit down for a long time?" },
+      { id: "asrs6", shadedFrom: 3, text: "How often do you feel overly active and compelled to do things, like you were driven by a motor?" }
+    ],
+    copyright: "ASRS v1.1 Screener © New York University and President and Fellows of Harvard College. Kessler, R. C., et al. (2005). The World Health Organization Adult ADHD Self-Report Scale (ASRS). Psychological Medicine, 35(2), 245–256."
   },
 
   /* ---------- 6. CSS-12 (McElroy et al., 2019), random order ---------- */
