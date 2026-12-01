@@ -30,14 +30,21 @@
     voice: null,                 // "female" | "male"
     voiceAssignment: null,       // "random" | "url"
     consent: "given on Prolific before starting",
+    status: null,                // "complete" | "excluded"
+    excluded: null,              // reason, e.g. "soundCheck"
+    soundCheck: null,
     timings: {},                 // ms spent on each page
     media: {},                   // audio playback / reading info
     selfId: {},                  // audio1, article, audio2  (1–5)
     asrs: {}, asrsTotal: null, asrsPositive: null, asrsSymptomCount: null, asrsSymptomPositive: null,
-    css12: {}, css12Order: [],
+    css12: {}, css12Total: null, css12Order: [],
     suspicion: null,
     finishedAt: null
   };
+  // fixed column order in the data sheet (items in their original numbering, whatever order they were shown in)
+  S.asrs.items.forEach(it => { D.asrs[it.id] = null; });
+  S.css12.items.forEach(it => { D.css12[it.id] = null; });
+  ["audio1", "article", "audio2"].forEach(k => { D.selfId[k] = null; });
   window.studyData = D; // handy for piloting from the console
 
   /* ---------- condition & voice ---------- */
