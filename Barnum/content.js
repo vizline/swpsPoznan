@@ -10,8 +10,11 @@ window.STUDY = {
   settings: {
     // "manual"  -> participant/researcher picks the condition on the instruction page (pilot)
     // "random"  -> condition assigned at random (50/50)
-    // The URL parameter ?cond=self or ?cond=neutral always overrides this.
-    conditionMode: "random",
+    // "balanced"-> the data sheet (Apps Script) assigns condition AND voice together, to the least-filled
+    //              of the four cells; debug runs (?debug=1) use the coin flip instead
+    // The URL parameters ?cond= / ?voice= always override this.
+    conditionMode: "balanced",   // "balanced" = the data sheet assigns the least-filled condition × voice cell; "random" = coin flip in the browser
+    assignTimeoutMs: 8000,       // if the sheet does not answer in time: coin flip (recorded as "random-fallback")
 
     // Desktop/laptop only: phones and tablets are blocked, and so are browser windows narrower than this
     // (checked once, before the first page). Add ?device=any to the link to bypass the check when piloting.
@@ -23,7 +26,8 @@ window.STUDY = {
     // Audio recordings (podcast excerpts). Originals (WAV) are in media/; these are loudness-matched (-18 LUFS),
     // silence-trimmed AAC copies. self = "manipulated" recordings, neutral = "control" recordings.
     // Each participant hears ONE voice in both recordings.
-    // voiceMode: "random" -> female/male assigned at random (50/50), independently of the condition.
+    // voiceMode: "random" -> female/male assigned at random (50/50), independently of the condition
+    // (only when conditionMode is not "balanced"; in balanced mode the sheet assigns the voice too).
     // The URL parameter ?voice=female or ?voice=male always overrides this (useful for piloting).
     voiceMode: "random",
     audio: {

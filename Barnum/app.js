@@ -26,7 +26,7 @@
     userAgent: navigator.userAgent,
     viewport: { w: window.innerWidth, h: window.innerHeight },
     condition: null,
-    conditionAssignment: null,   // "manual" | "random" | "url"
+    conditionAssignment: null,   // "balanced" | "random" | "random-fallback" | "url" | "manual"
     voice: null,                 // "female" | "male"
     voiceAssignment: null,       // "random" | "url"
     consent: "given on Prolific before starting",
@@ -162,8 +162,12 @@
   function demographicsPage() {
     const Q = S.demographics, A = D.demographics;
     const page = textPage(Q.title, Q.intro);
-    const btn = button("Next", () => {
+    const btn = button("Next", async () => {
       A.genderOther = A.gender === "other" ? (otherIn.value.trim() || null) : null;
+      if (!D.condition || !D.voice) {            // assignment still on its way (normally done long before)
+        btn.disabled = true; btn.textContent = "Please wait…";
+        await assignmentReady;
+      }
       next();
     });
     btn.disabled = true;
@@ -857,17 +861,51 @@
     return Date.now().toString(36) + "-" + Array.from({ length: 6 }, () => "abcdefghijklmnopqrstuvwxyz0123456789"[randInt(36)]).join("");
   }
 
-  /* ---------- start: assign condition (URL / random) only after everything is defined ---------- */
+  /* ---------- start: assign condition & voice only after everything is defined ----------
+     Link parameters (?cond= / ?voice=, pilots) win. Otherwise, in "balanced" mode the data sheet
+     returns the least-filled of the four cells; debug runs and failures fall back to a coin flip. */
   const urlVoice = (params.get("voice") || "").toLowerCase();
-  if (urlVoice === "female" || urlVoice === "male") setVoice(urlVoice, "url");
-  else setVoice(randInt(2) === 0 ? "female" : "male", "random");
-
   const urlCond = (params.get("cond") || "").toLowerCase();
-  if (urlCond === "self" || urlCond === "neutral") {
-    setCondition(urlCond, "url");
-  } else if (urlCond === "random" || S.settings.conditionMode === "random") {
-    setCondition(randInt(2) === 0 ? "self" : "neutral", "random");
+  const coin = (a, b) => randInt(2) === 0 ? a : b;
+  let assignmentReady = Promise.resolve();
+
+  async function requestAssignment() {
+    const t0 = performance.now();
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), S.settings.assignTimeoutMs || 8000);
+    try {
+      const q = new URLSearchParams({ action: "assign", token: S.settings.dataToken || "", sid: D.sessionId, pid: D.prolificPid || "" });
+      const res = await fetch(S.settings.dataEndpoint + "?" + q, { signal: ctrl.signal });
+      const j = await res.json();
+      if (!["self", "neutral"].includes(j.condition) || !["female", "male"].includes(j.voice)) throw new Error(j.message || "no assignment in reply");
+      D.assignmentCounts = JSON.stringify(j.counts || null);
+      return j;
+    } catch (e) {
+      D.assignmentError = ctrl.signal.aborted ? "timeout" : String(e.message || e);
+      return null;
+    } finally {
+      clearTimeout(timer);
+      D.assignmentMs = Math.round(performance.now() - t0);
+    }
   }
+
+  function assign() {
+    const urlSetsSomething = ["self", "neutral"].includes(urlCond) || ["female", "male"].includes(urlVoice);
+    const balanced = S.settings.conditionMode === "balanced" && S.settings.dataEndpoint && !DEBUG && !urlSetsSomething && urlCond !== "random";
+    if (balanced) {
+      return requestAssignment().then(j => {
+        if (j) { setVoice(j.voice, "balanced"); setCondition(j.condition, "balanced"); }
+        else { setVoice(coin("female", "male"), "random-fallback"); setCondition(coin("self", "neutral"), "random-fallback"); }
+      });
+    }
+    if (urlVoice === "female" || urlVoice === "male") setVoice(urlVoice, "url");
+    else setVoice(coin("female", "male"), "random");
+    if (urlCond === "self" || urlCond === "neutral") setCondition(urlCond, "url");
+    else if (urlCond === "random" || S.settings.conditionMode === "random" || S.settings.conditionMode === "balanced") setCondition(coin("self", "neutral"), "random");
+    return Promise.resolve();
+  }
+  // called once the device check is passed, so blocked visitors take no place in the balance
+  function startStudy() { assignmentReady = assign(); next(); }
 
   /* ---------- device check: desktops/laptops only ---------- */
   function isMobileDevice() {
@@ -889,16 +927,16 @@
   }
 
   if (params.get("device") === "any") {
-    next();
+    startStudy();
   } else if (isMobileDevice()) {
     deviceGate("mobile");
   } else if (!wideEnough()) {
     deviceGate("narrow");
     const onResize = () => {
-      if (wideEnough()) { window.removeEventListener("resize", onResize); delete D.deviceBlocked; D.viewportAtStart = D.viewport; D.viewport = { w: window.innerWidth, h: window.innerHeight }; next(); }
+      if (wideEnough()) { window.removeEventListener("resize", onResize); delete D.deviceBlocked; D.viewportAtStart = D.viewport; D.viewport = { w: window.innerWidth, h: window.innerHeight }; startStudy(); }
     };
     window.addEventListener("resize", onResize);
   } else {
-    next();
+    startStudy();
   }
 })();
