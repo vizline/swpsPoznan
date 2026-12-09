@@ -245,7 +245,7 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3
 
 /* tablet (landscape) for the article; screen area measured from tablet.png (2030 × 1383 px) */
 .tablet {
-  --tw: min(calc(100vw - 32px), calc((100dvh - 175px) * 2030 / 1383), 1080px);
+  --tw: min(calc(100vw - 32px), calc((100dvh - var(--reserve, 175px)) * 2030 / 1383), 1080px);
   width: var(--tw);
   aspect-ratio: 2030 / 1383;
   position: relative;
@@ -261,8 +261,20 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3
 .tablet .art-kicker { font-size: max(10px, calc(1.1cqw * var(--k))); margin-bottom: calc(.6cqw * var(--k)); }
 .tablet .art-title { font-size: max(18px, calc(2.9cqw * var(--k))); margin-bottom: calc(.7cqw * var(--k)); }
 .tablet .art-meta { font-size: max(10px, calc(1.05cqw * var(--k))); padding-bottom: calc(1cqw * var(--k)); margin-bottom: calc(1.4cqw * var(--k)); }
-.tablet .art-body p { font-size: max(13px, calc(1.78cqw * var(--k))); line-height: 1.55; margin-bottom: calc(1.1cqw * var(--k)); }
+.tablet .art-body p { font-size: max(12px, calc(1.78cqw * var(--k))); line-height: 1.55; margin-bottom: calc(1.1cqw * var(--k)); }
 .tablet .art-end { display: none; }
+/* "tight" layout, used only when the text would not fit otherwise (both conditions measured alike) */
+.tablet .tight .art-body p { line-height: 1.42; font-size: max(11px, calc(1.78cqw * var(--k))); margin-bottom: calc(.8cqw * var(--k)); }
+.tablet .tight .art-meta { display: none; }
+.tablet .tight .art-title { margin-bottom: calc(1.2cqw * var(--k)); }
+/* short browser windows: less space around the tablet on the article page */
+@media (max-height: 760px) {
+  .stage.article-stage { padding-top: 4px; padding-bottom: 8px; }
+  .stage.article-stage .stage-label { margin: 0 0 6px; }
+  .stage.article-stage .actions { margin-top: 10px; }
+  .stage.article-stage .hint { margin-top: 6px; min-height: 0; }
+  .stage.article-stage .tablet { --reserve: 150px; }
+}
 .tablet .art-body p:last-child { margin-bottom: 0; }
 .rotate-tip { display: none; }
 @media (max-width: 600px) and (orientation: portrait) { .rotate-tip { display: block; margin-top: 4px; } }

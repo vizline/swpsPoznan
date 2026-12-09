@@ -46,6 +46,8 @@
   S.css12.items.forEach(it => { D.css12[it.id] = null; });
   ["audio1", "article", "audio2"].forEach(k => { D.selfId[k] = null; });
   window.studyData = D; // handy for piloting from the console
+  // start loading the article's typeface now, so it is ready (and measured) before the article appears
+  try { if (document.fonts && document.fonts.load) ["400", "600"].forEach(w => document.fonts.load(`${w} 18px "Source Serif 4"`).catch(() => {})); } catch (e) {}
 
   /* ---------- condition & voice ---------- */
 
@@ -319,7 +321,7 @@
     const info = D.media.article = { version: D.condition, scrolledToEndMs: null };
     const t0 = performance.now();
 
-    const stage = el("section", { class: "stage" });
+    const stage = el("section", { class: "stage article-stage" });
     stage.append(el("div", { class: "stage-label", text: "Short article" }));
     const { phone, screen } = tabletShell();
     screen.classList.add("article");
@@ -345,19 +347,40 @@
     const rotateTip = el("div", { class: "hint rotate-tip", text: "Tip: turning your phone sideways makes the article easier to read." });
     stage.append(el("div", { class: "actions" }, nextBtn), hint, rotateTip);
     app.append(stage);
-    // fit the whole article on the tablet screen: largest font scale between 75 % and 120 % that needs no scrolling
+    // fit the whole article on the tablet screen: largest font scale between 60 % and 120 % that needs no scrolling.
+    // Re-fitted whenever the text or the screen changes size (web font arriving late, window resize, browser zoom).
+    let lastK = null, fitQueued = false;
     const fitArticle = () => {
+      fitQueued = false;
+      if (!document.body.contains(stage)) return;
       // same font scale in both conditions: the largest that lets the longer version fit
       const fits = k => twins.every(t => { t.style.setProperty("--k", k); return t.scrollHeight <= t.clientHeight + 2; });
-      let k = 1.2;
-      while (!fits(k) && k > 0.75) k = Math.round((k - 0.025) * 1000) / 1000;
+      const search = () => { let k = 1.2; while (!fits(k) && k > 0.6) k = Math.round((k - 0.025) * 1000) / 1000; return k; };
+      const setTight = on => [scroller, ...twins].forEach(t => t.classList.toggle("tight", on));
+      setTight(false);
+      let k = search();
+      const tight = !fits(k);
+      if (tight) { setTight(true); k = search(); }      // last resort: tighter line spacing, no "1 min read" line
+      info.tightLayout = tight;
+      if (k !== lastK) { lastK = k; info.fitCount = (info.fitCount || 0) + 1; }
       scroller.style.setProperty("--k", k);
       info.fontScale = k;
       info.fitsWithoutScrolling = scroller.scrollHeight <= scroller.clientHeight + 2;
       if (info.fitsWithoutScrolling) onScroll();
+      else if (nextBtn.disabled) hint.textContent = "Please read the whole article (scroll down inside the tablet).";
     };
-    window.addEventListener("resize", fitArticle);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (document.body.contains(stage)) fitArticle(); });
+    const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(fitArticle); } };
+    let ro = null;
+    if (window.ResizeObserver) {
+      ro = new ResizeObserver(queueFit);
+      ro.observe(screen);
+      twins.forEach(t => ro.observe(t.firstChild));     // text height changes, e.g. when the web font loads
+    }
+    window.addEventListener("resize", queueFit);
+    if (document.fonts) {
+      document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", queueFit);
+      document.fonts.ready && document.fonts.ready.then(queueFit);
+    }
     requestAnimationFrame(() => {
       fitArticle();
       if (scroller.scrollHeight > scroller.clientHeight + 12 && nextBtn.disabled)
@@ -390,7 +413,12 @@
     };
     const timer = setInterval(tick, 200);
     tick();
-    cleanup = () => { clearInterval(timer); window.removeEventListener("resize", fitArticle); };
+    cleanup = () => {
+      clearInterval(timer);
+      window.removeEventListener("resize", queueFit);
+      if (ro) ro.disconnect();
+      if (document.fonts && document.fonts.removeEventListener) document.fonts.removeEventListener("loadingdone", queueFit);
+    };
 
     if (DEBUG) debugSkip(() => { info.skippedInDebug = true; next(); });
   }
