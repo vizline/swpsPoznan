@@ -86,7 +86,7 @@ window.STUDY = {
       <p>After each of them you will be asked one short question. At the end, there will be a few brief questionnaires.</p>
       <ul class="checklist">
         <li>Please turn on the sound or use headphones.</li>
-        <li>Each recording plays once, from beginning to end. It cannot be paused or skipped, so please listen carefully.</li>
+        <li>Each recording starts automatically and plays once, from beginning to end. It cannot be paused or skipped, so please listen carefully.</li>
         <li>Please complete the study in one sitting, in a quiet place.</li>
       </ul>
     `
@@ -111,10 +111,33 @@ window.STUDY = {
     }
   },
 
+  /* ---------- 2b. screens before each recording (shown for `seconds`, then move on automatically) ---------- */
+  audioIntro: {
+    seconds: 10,
+    countdown: "The recording will start in {s} s",
+    pages: {
+      1: {
+        title: "Next: a short podcast recording",
+        html: `
+          <p class="lead">On the next screen, a short recording (about 1 minute) from a health podcast will start automatically.</p>
+          <p>Please listen to it <strong>carefully</strong>, from beginning to end. It plays only once and cannot be paused or skipped, so please make sure your sound is on.</p>
+        `
+      },
+      2: {
+        title: "Next: the second podcast recording",
+        html: `
+          <p class="lead">On the next screen, the second short recording (about 1 minute) will start automatically.</p>
+          <p>Please listen to it <strong>carefully</strong>, from beginning to end. It plays only once and cannot be paused or skipped.</p>
+        `
+      }
+    }
+  },
+
   /* ---------- 3a. screen before the article (shown for `seconds`, then moves on automatically) ---------- */
   articleIntro: {
     title: "Next: a short article",
     seconds: 10,
+    countdown: "The article will appear in {s} s",
     // {seconds} is replaced with settings.minReadingSeconds
     html: `
       <p class="lead">On the next screen you will see a short article on a tablet.</p>

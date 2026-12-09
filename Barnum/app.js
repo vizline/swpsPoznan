@@ -104,15 +104,22 @@
     return rec;
   }
 
+  /* one audio element for the whole study: the participant's own click in the sound check starts it once,
+     which lets browsers (Safari included) start the recordings later without another click */
+  const player = new Audio();
+  player.preload = "auto";
+
   /* ---------- flow ---------- */
   const steps = [
     instructionPage,
     soundCheckPage,
+    () => audioIntroPage(1),
     () => audioPage("audio1", "a1", 1),
     () => selfIdPage("audio1", "audio", "After recording 1"),
     articleIntroPage,
     articlePage,
     () => selfIdPage("article", "article", "After the article"),
+    () => audioIntroPage(2),
     () => audioPage("audio2", "a2", 2),
     () => selfIdPage("audio2", "audio", "After recording 2"),
     asrsPage,
@@ -140,7 +147,7 @@
     steps[stepIdx]();
     app.focus({ preventScroll: true });
   }
-  const stepKeys = ["instruction", "soundCheck", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2", "q_audio2",
+  const stepKeys = ["instruction", "soundCheck", "audio1Intro", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2Intro", "audio2", "q_audio2",
                     "asrs", "cssIntro", "cssItems", "suspicion", "debrief", "thanks"];
   const stepKey = i => stepKeys[i] || "step" + i;
 
@@ -202,8 +209,8 @@
     stage.append(el("div", { class: "actions" }, nextBtn));
     app.append(stage);
 
-    const audio = new Audio();
-    audio.preload = "auto";
+    const audio = player;
+    const ac = new AbortController(), on = { signal: ac.signal };   // all listeners removed when the page is left
     let started = false, ended = false, hiddenAt = null;
     const fmt = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); };
 
@@ -215,7 +222,7 @@
         status.append(el("p", { class: "lt", text: msg }), el("div", { class: "loadbar" }, el("div")));
       } else if (kind === "play") {
         const b = el("button", { class: "play", "aria-label": "Play recording", html: '<svg viewBox="0 0 24 24"><path d="M6 4l15 8-15 8z"/></svg>' });
-        b.addEventListener("click", startPlay);
+        b.addEventListener("click", () => startPlay(false));
         actionSlot.append(b);
         status.append(el("p", { text: msg }), el("p", { class: "small", text: small || "" }));
         b.focus({ preventScroll: true });
@@ -243,14 +250,17 @@
       else if (hiddenAt != null) { info.hiddenMs += Math.round(performance.now() - hiddenAt); hiddenAt = null; }
     };
     document.addEventListener("visibilitychange", onVis);
-    cleanup = () => { rec.listeners.delete(onProgress); document.removeEventListener("visibilitychange", onVis); audio.pause(); audio.removeAttribute("src"); };
+    cleanup = () => { ac.abort(); rec.listeners.delete(onProgress); document.removeEventListener("visibilitychange", onVis); audio.pause(); audio.removeAttribute("src"); audio.load(); };
 
-    function startPlay() {
+    function startPlay(auto) {
       audio.play().then(() => {
-        if (!started) { started = true; info.startedAt = new Date().toISOString(); }
+        if (!started) { started = true; info.startedAt = new Date().toISOString(); info.autoplay = auto === true; }
         screen.classList.add("is-playing");
         setAction("playing");
-      }).catch(() => { const sm = status.querySelector(".small"); if (sm) sm.textContent = "Playback was blocked – please click again."; });
+      }).catch(() => {
+        if (auto === true) { info.autoplayBlocked = true; setAction("play", "Click to play the recording", "It will play once, from beginning to end."); return; }
+        const sm = status.querySelector(".small"); if (sm) sm.textContent = "Playback was blocked – please click again.";
+      });
     }
 
     rec.promise.then(r => {
@@ -261,9 +271,9 @@
       audio.addEventListener("loadedmetadata", () => {
         info.duration = Math.round(audio.duration * 10) / 10;
         tLeft.textContent = "–" + fmt(audio.duration);
-        setAction("play", "Click to play the recording", "It will play once, from beginning to end.");
-      }, { once: true });
-      audio.addEventListener("error", () => { info.error = "media error"; setAction("error"); }, { once: true });
+        startPlay(true);              // start on its own; if the browser blocks it, the play button appears
+      }, { once: true, signal: ac.signal });
+      audio.addEventListener("error", () => { info.error = "media error"; setAction("error"); }, { once: true, signal: ac.signal });
     });
 
     let lastTime = 0;
@@ -274,14 +284,14 @@
         tNow.textContent = fmt(audio.currentTime);
         tLeft.textContent = "–" + fmt(audio.duration - audio.currentTime);
       }
-    });
-    audio.addEventListener("seeking", () => { if (!ended && Math.abs(audio.currentTime - lastTime) > 0.75) audio.currentTime = lastTime; });
+    }, on);
+    audio.addEventListener("seeking", () => { if (!ended && Math.abs(audio.currentTime - lastTime) > 0.75) audio.currentTime = lastTime; }, on);
     audio.addEventListener("pause", () => {
       if (ended || audio.ended || !started) return;
       info.interruptions++;
       screen.classList.remove("is-playing");
       setAction("play", "The recording was paused", "Click to continue listening.");
-    });
+    }, on);
     audio.addEventListener("ended", () => {
       ended = true;
       if (hiddenAt != null) { info.hiddenMs += Math.round(performance.now() - hiddenAt); hiddenAt = null; }
@@ -291,28 +301,36 @@
       setAction("done");
       nextBtn.classList.remove("hidden"); nextBtn.classList.add("reveal");
       nextBtn.focus({ preventScroll: true });
-    });
+    }, on);
 
     if (DEBUG) debugSkip(() => { info.skippedInDebug = true; next(); });
   }
 
-  function articleIntroPage() {
-    const I = S.articleIntro;
-    const page = textPage(I.title, I.html.replace(/\{seconds\}/g, S.settings.minReadingSeconds));
+  /* screen shown for a fixed time before a material, then moves on by itself */
+  function introPage(title, html, seconds, countdown) {
+    const page = textPage(title, html);
     const note = el("p", { class: "auto-note" });
     const bar = el("div", { class: "auto-bar" }, el("div"));
     page.card.append(bar, note);
-    const t0 = performance.now(), total = I.seconds * 1000;
+    const t0 = performance.now(), total = seconds * 1000;
     const tick = () => {
       const elapsed = performance.now() - t0;
       bar.firstChild.style.width = Math.min(100, elapsed / total * 100) + "%";
-      note.textContent = `The article will appear in ${Math.max(0, Math.ceil((total - elapsed) / 1000))} s`;
+      note.textContent = countdown.replace("{s}", Math.max(0, Math.ceil((total - elapsed) / 1000)));
       if (elapsed >= total) { clearInterval(timer); next(); }
     };
     const timer = setInterval(tick, 200);
     tick();
     cleanup = () => clearInterval(timer);
     if (DEBUG) debugSkip(() => next());
+  }
+  function articleIntroPage() {
+    const I = S.articleIntro;
+    introPage(I.title, I.html.replace(/\{seconds\}/g, S.settings.minReadingSeconds), I.seconds, I.countdown);
+  }
+  function audioIntroPage(n) {
+    const I = S.audioIntro, P = I.pages[n];
+    introPage(P.title, P.html, I.seconds, I.countdown);
   }
 
   function articlePage() {
@@ -546,7 +564,7 @@
     const R = D.soundCheck = { passed: false, attempts: [], plays: 0 };
     const page = textPage(C.title, C.html);
     const pool = shuffle(cfg.letters.slice());
-    let letter = null, played = false, done = false, audio = null;
+    let letter = null, played = false, done = false;
     cfg.letters.forEach(l => { const a = new Audio(); a.preload = "auto"; a.src = cfg.file.replace("{L}", l); });   // warm the cache
 
     const playBtn = button("▶  Play the letter", () => play());
@@ -564,9 +582,9 @@
     };
     function play() {
       if (done) return;
-      if (audio) audio.pause();
-      audio = new Audio(cfg.file.replace("{L}", letter));
-      audio.play().then(() => { R.plays++; played = true; feedback.textContent = "Now press the letter you heard on your keyboard."; })
+      player.pause();
+      player.src = cfg.file.replace("{L}", letter);
+      player.play().then(() => { R.plays++; played = true; feedback.textContent = "Now press the letter you heard on your keyboard."; })
         .catch(() => { feedback.textContent = "The sound could not be played – please click the button again."; });
     }
     const onKey = e => {
@@ -592,7 +610,7 @@
       }
     };
     document.addEventListener("keydown", onKey);
-    cleanup = () => { document.removeEventListener("keydown", onKey); if (audio) audio.pause(); };
+    cleanup = () => { document.removeEventListener("keydown", onKey); player.pause(); };
     newLetter();
     if (DEBUG) debugSkip(() => { R.skippedInDebug = true; next(); });
   }
