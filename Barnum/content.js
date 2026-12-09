@@ -74,6 +74,28 @@ window.STUDY = {
   /* ---------- 1. informed consent: given on Prolific (study description) before participants open this page ---------- */
 
   /* ---------- 2. instruction ---------- */
+  /* ---------- 0. about you (first page, before the instructions) ----------
+     Saved as demographics_age (years), demographics_gender (woman / man / other / undisclosed),
+     demographics_genderOther (free text, only if "other"), demographics_educationYears (years),
+     demographics_healthCompared (1 = Much worse … 5 = Much better). */
+  demographics: {
+    title: "About you",
+    intro: `<p class="lead">Before we start, please answer a few questions about yourself.</p>`,
+    age: { label: "How old are you?", unit: "years", min: 18, max: 100,
+           error: "Please enter your age in whole years (18–100)." },
+    gender: { label: "What is your gender?",
+              options: [ { value: "woman", label: "Woman" }, { value: "man", label: "Man" },
+                         { value: "other", label: "Non-binary / other" }, { value: "undisclosed", label: "Prefer not to say" } ],
+              otherPlaceholder: "If you wish, describe your gender (optional)" },
+    education: { label: "How many years of formal education have you completed?",
+                 hint: "Add up all completed years of school and university (e.g., 12 years of school + 3 years of a bachelor’s degree = 15).",
+                 unit: "years", min: 0, max: 35,
+                 error: "Please enter the number of years as a whole number (0–35)." },
+    health: { label: "Compared to other people of your age, how would you rate your health?",
+              options: [ { value: 1, label: "Much worse" }, { value: 2, label: "Somewhat worse" }, { value: 3, label: "About the same" },
+                         { value: 4, label: "Somewhat better" }, { value: 5, label: "Much better" } ] }
+  },
+
   instruction: {
     title: "Instructions",
     html: `

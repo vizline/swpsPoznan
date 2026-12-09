@@ -30,6 +30,7 @@
     voice: null,                 // "female" | "male"
     voiceAssignment: null,       // "random" | "url"
     consent: "given on Prolific before starting",
+    demographics: { age: null, gender: null, genderOther: null, educationYears: null, healthCompared: null },
     status: null,                // "complete" | "excluded"
     excluded: null,              // reason, e.g. "soundCheck"
     soundCheck: null,
@@ -111,6 +112,7 @@
 
   /* ---------- flow ---------- */
   const steps = [
+    demographicsPage,
     instructionPage,
     soundCheckPage,
     () => audioIntroPage(1),
@@ -147,7 +149,7 @@
     steps[stepIdx]();
     app.focus({ preventScroll: true });
   }
-  const stepKeys = ["instruction", "soundCheck", "audio1Intro", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2Intro", "audio2", "q_audio2",
+  const stepKeys = ["demographics", "instruction", "soundCheck", "audio1Intro", "audio1", "q_audio1", "articleIntro", "article", "q_article", "audio2Intro", "audio2", "q_audio2",
                     "asrs", "cssIntro", "cssItems", "suspicion", "debrief", "thanks"];
   const stepKey = i => stepKeys[i] || "step" + i;
 
@@ -156,6 +158,60 @@
   });
 
   /* ================= pages ================= */
+
+  function demographicsPage() {
+    const Q = S.demographics, A = D.demographics;
+    const page = textPage(Q.title, Q.intro);
+    const btn = button("Next", () => {
+      A.genderOther = A.gender === "other" ? (otherIn.value.trim() || null) : null;
+      next();
+    });
+    btn.disabled = true;
+    const update = () => {
+      btn.disabled = [A.age, A.gender, A.educationYears, A.healthCompared].some(v => v == null);
+    };
+    const item = (n, label, ...content) =>
+      page.card.append(el("div", { class: "asrs-item demo-item" },
+        el("p", { class: "asrs-q" }, el("span", { class: "n", text: n + "." }), document.createTextNode(label)), ...content));
+
+    // whole-number fields: value saved only when valid, message shown on leaving the field
+    const numberField = (spec, key) => {
+      const input = el("input", { type: "text", inputmode: "numeric", autocomplete: "off", maxlength: "3", class: "num-input", "aria-label": spec.label });
+      const err = el("p", { class: "field-error", role: "alert" });
+      const check = show => {
+        const v = input.value.trim();
+        const ok = /^\d{1,3}$/.test(v) && +v >= spec.min && +v <= spec.max;
+        A[key] = ok ? +v : null;
+        err.textContent = (!ok && v !== "" && show) ? spec.error : "";
+        input.classList.toggle("invalid", !ok && v !== "" && show);
+        update();
+      };
+      input.addEventListener("input", () => check(false));
+      input.addEventListener("blur", () => check(true));
+      return [el("div", { class: "num-row" }, input, el("span", { class: "unit", text: spec.unit })), err];
+    };
+    const choiceRow = (options, key, onPick) => {
+      const row = el("div", { class: "likert", role: "radiogroup", style: `grid-template-columns:repeat(${options.length},1fr)` });
+      options.forEach(o => {
+        const b = el("button", { type: "button", role: "radio", "aria-checked": "false" }, el("span", { class: "l", text: o.label }));
+        b.addEventListener("click", () => {
+          row.querySelectorAll("button").forEach(x => { x.classList.remove("selected"); x.setAttribute("aria-checked", "false"); });
+          b.classList.add("selected"); b.setAttribute("aria-checked", "true");
+          A[key] = o.value; if (onPick) onPick(o.value); update();
+        });
+        row.append(b);
+      });
+      return row;
+    };
+
+    item(1, Q.age.label, ...numberField(Q.age, "age"));
+    const otherIn = el("input", { type: "text", class: "text-input", maxlength: "100", placeholder: Q.gender.otherPlaceholder, "aria-label": Q.gender.otherPlaceholder });
+    otherIn.hidden = true;
+    item(2, Q.gender.label, choiceRow(Q.gender.options, "gender", v => { otherIn.hidden = v !== "other"; }), otherIn);
+    item(3, Q.education.label, el("p", { class: "hint", text: Q.education.hint }), ...numberField(Q.education, "educationYears"));
+    item(4, Q.health.label, choiceRow(Q.health.options, "healthCompared"));
+    page.card.append(el("div", { class: "actions" }, btn));
+  }
 
   function instructionPage() {
     const page = textPage(S.instruction.title, S.instruction.html);
@@ -384,6 +440,7 @@
       scroller.style.setProperty("--k", k);
       info.fontScale = k;
       info.fitsWithoutScrolling = scroller.scrollHeight <= scroller.clientHeight + 2;
+      info.viewport = { w: window.innerWidth, h: window.innerHeight };
       if (info.fitsWithoutScrolling) onScroll();
       else if (nextBtn.disabled) hint.textContent = "Please read the whole article (scroll down inside the tablet).";
     };
@@ -838,7 +895,7 @@
   } else if (!wideEnough()) {
     deviceGate("narrow");
     const onResize = () => {
-      if (wideEnough()) { window.removeEventListener("resize", onResize); delete D.deviceBlocked; next(); }
+      if (wideEnough()) { window.removeEventListener("resize", onResize); delete D.deviceBlocked; D.viewportAtStart = D.viewport; D.viewport = { w: window.innerWidth, h: window.innerHeight }; next(); }
     };
     window.addEventListener("resize", onResize);
   } else {

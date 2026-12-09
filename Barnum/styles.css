@@ -365,3 +365,18 @@ textarea:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3
 .asrs-item .likert { margin-top: 0; }
 .small-print { font-size: 13px; color: var(--muted); margin-top: 22px; }
 a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+
+/* about-you page */
+.demo-item .hint { color: var(--muted); font-size: 15px; margin: -4px 0 12px; text-align: left; padding: 0; min-height: 0; }
+.num-row { display: flex; align-items: center; gap: 12px; }
+.num-input, .text-input {
+  padding: 12px 14px; font: 17px/1.3 var(--sans); color: var(--ink);
+  border: 1.5px solid var(--line); border-radius: 12px; background: #fff;
+}
+.num-input { width: 110px; text-align: center; }
+.text-input { width: 100%; margin-top: 12px; }
+.num-input:focus, .text-input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+.num-input.invalid { border-color: #9b2c2c; }
+.num-row .unit { color: var(--muted); font-size: 16px; }
+.field-error { color: #9b2c2c; font-size: 14.5px; margin: 8px 0 0; min-height: 0; }
+.field-error:empty { display: none; }
