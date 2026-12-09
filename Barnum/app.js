@@ -874,8 +874,11 @@
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), S.settings.assignTimeoutMs || 8000);
     try {
-      const q = new URLSearchParams({ action: "assign", token: S.settings.dataToken || "", sid: D.sessionId, pid: D.prolificPid || "" });
-      const res = await fetch(S.settings.dataEndpoint + "?" + q, { signal: ctrl.signal });
+      // POST with a text/plain body, exactly like the data save (no CORS preflight; the GET reply was blocked)
+      const res = await fetch(S.settings.dataEndpoint, {
+        method: "POST", signal: ctrl.signal,
+        body: JSON.stringify({ action: "assign", assignToken: S.settings.dataToken || "", sid: D.sessionId, pid: D.prolificPid || "" })
+      });
       const j = await res.json();
       if (!["self", "neutral"].includes(j.condition) || !["female", "male"].includes(j.voice)) throw new Error(j.message || "no assignment in reply");
       D.assignmentCounts = JSON.stringify(j.counts || null);
