@@ -1,0 +1,705 @@
+{
+ "title": "100 Social Science Research Questions – Citation Drill",
+ "items": [
+  {
+   "id": 1,
+   "question": "Do employers call back job applicants with White-sounding names more often than equally qualified applicants with African-American-sounding names?",
+   "source": "Bertrand & Mullainathan (2004)",
+   "venue": "American Economic Review",
+   "contested": false
+  },
+  {
+   "id": 2,
+   "question": "Does making organ donation the default option, rather than an opt-in choice, increase donor registration rates?",
+   "source": "Johnson & Goldstein (2003)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 3,
+   "question": "Does winning the lottery make people lastingly happier and increase their enjoyment of everyday pleasures?",
+   "source": "Brickman, Coates & Janoff-Bulman (1978)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 4,
+   "question": "In social networks, do individuals' friends have, on average, more friends than the individuals themselves?",
+   "source": "Feld (1991)",
+   "venue": "American Journal of Sociology",
+   "contested": false
+  },
+  {
+   "id": 5,
+   "question": "Are weak social ties more effective than strong ties at passing on new information, such as job opportunities?",
+   "source": "Granovetter (1973)",
+   "venue": "American Journal of Sociology",
+   "contested": false
+  },
+  {
+   "id": 6,
+   "question": "Do individuals conform to a unanimous group's clearly incorrect judgment in a simple perceptual task?",
+   "source": "Asch (1956)",
+   "venue": "Psychological Monographs",
+   "contested": false
+  },
+  {
+   "id": 7,
+   "question": "Will ordinary people obey an authority figure's instructions to give seemingly dangerous electric shocks to another person?",
+   "source": "Milgram (1963)",
+   "venue": "Journal of Abnormal and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 8,
+   "question": "Does the presence of other bystanders reduce the likelihood that an individual helps in an emergency?",
+   "source": "Darley & Latané (1968)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 9,
+   "question": "After lying for a small rather than a large reward, do people change their private attitudes more?",
+   "source": "Festinger & Carlsmith (1959)",
+   "venue": "Journal of Abnormal and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 10,
+   "question": "Does repeated exposure to an unfamiliar stimulus increase people's liking for it?",
+   "source": "Zajonc (1968)",
+   "venue": "Journal of Personality and Social Psychology (Monograph Supplement)",
+   "contested": false
+  },
+  {
+   "id": 11,
+   "question": "Do observers attribute behaviour to personality even when they know situational constraints dictated it?",
+   "source": "Jones & Harris (1967)",
+   "venue": "Journal of Experimental Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 12,
+   "question": "Do people overestimate the extent to which others share their own choices and opinions?",
+   "source": "Ross, Greene & House (1977)",
+   "venue": "Journal of Experimental Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 13,
+   "question": "Does assigning people to arbitrary, meaningless groups lead them to favour members of their own group?",
+   "source": "Tajfel, Billig, Bundy & Flament (1971)",
+   "venue": "European Journal of Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 14,
+   "question": "Does contact between members of different groups reduce intergroup prejudice?",
+   "source": "Pettigrew & Tropp (2006)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 15,
+   "question": "Can implicit associations toward social groups be measured, and do they diverge from explicitly reported attitudes?",
+   "source": "Greenwald, McGhee & Schwartz (1998)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 16,
+   "question": "Do people attribute more socially desirable personality traits to physically attractive individuals?",
+   "source": "Dion, Berscheid & Walster (1972)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 17,
+   "question": "Do people with low competence in a domain overestimate their own performance and ability?",
+   "source": "Kruger & Dunning (1999)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": true
+  },
+  {
+   "id": 18,
+   "question": "Do people see themselves as less susceptible to cognitive and motivational biases than others?",
+   "source": "Pronin, Lin & Ross (2002)",
+   "venue": "Personality and Social Psychology Bulletin",
+   "contested": false
+  },
+  {
+   "id": 19,
+   "question": "Do people overestimate how much others notice their appearance and actions?",
+   "source": "Gilovich, Medvec & Savitsky (2000)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 20,
+   "question": "Do losses loom larger than equivalent gains in people's decisions under risk?",
+   "source": "Kahneman & Tversky (1979)",
+   "venue": "Econometrica",
+   "contested": false
+  },
+  {
+   "id": 21,
+   "question": "Does describing identical options in terms of gains versus losses reverse people's preferences?",
+   "source": "Tversky & Kahneman (1981)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 22,
+   "question": "Are people's numerical estimates biased toward arbitrary initial values presented to them?",
+   "source": "Tversky & Kahneman (1974)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 23,
+   "question": "Do people demand more to give up an object than they would pay to acquire it?",
+   "source": "Kahneman, Knetsch & Thaler (1990)",
+   "venue": "Journal of Political Economy",
+   "contested": false
+  },
+  {
+   "id": 24,
+   "question": "Do people judge events as more frequent when instances come easily to mind?",
+   "source": "Tversky & Kahneman (1973)",
+   "venue": "Cognitive Psychology",
+   "contested": false
+  },
+  {
+   "id": 25,
+   "question": "Do people judge the conjunction of two events as more probable than one of them alone?",
+   "source": "Tversky & Kahneman (1983)",
+   "venue": "Psychological Review",
+   "contested": false
+  },
+  {
+   "id": 26,
+   "question": "Do people continue investing in a failing course of action because of resources already spent?",
+   "source": "Arkes & Blumer (1985)",
+   "venue": "Organizational Behavior and Human Decision Processes",
+   "contested": false
+  },
+  {
+   "id": 27,
+   "question": "Do people systematically underestimate how long it will take them to complete future tasks?",
+   "source": "Buehler, Griffin & Ross (1994)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 28,
+   "question": "Do people overestimate how intensely and how long future negative events will affect their happiness?",
+   "source": "Gilbert, Pinel, Wilson, Blumberg & Wheatley (1998)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 29,
+   "question": "After learning an outcome, do people overestimate how predictable it was beforehand?",
+   "source": "Fischhoff (1975)",
+   "venue": "Journal of Experimental Psychology: Human Perception and Performance",
+   "contested": false
+  },
+  {
+   "id": 30,
+   "question": "Can the wording of questions asked after an event alter eyewitnesses' memories of it?",
+   "source": "Loftus & Palmer (1974)",
+   "venue": "Journal of Verbal Learning and Verbal Behavior",
+   "contested": false
+  },
+  {
+   "id": 31,
+   "question": "Do preferences between smaller-sooner and larger-later rewards change depending on how far away both rewards are?",
+   "source": "Thaler (1981)",
+   "venue": "Economics Letters",
+   "contested": false
+  },
+  {
+   "id": 32,
+   "question": "Do people treat money differently depending on the mental category or source to which they assign it?",
+   "source": "Thaler (1985)",
+   "venue": "Marketing Science",
+   "contested": false
+  },
+  {
+   "id": 33,
+   "question": "Does making enrolment the default increase employee participation in retirement savings plans?",
+   "source": "Madrian & Shea (2001)",
+   "venue": "Quarterly Journal of Economics",
+   "contested": false
+  },
+  {
+   "id": 34,
+   "question": "In bargaining games, do people reject unfair offers even when this means receiving nothing?",
+   "source": "Güth, Schmittberger & Schwarze (1982)",
+   "venue": "Journal of Economic Behavior & Organization",
+   "contested": false
+  },
+  {
+   "id": 35,
+   "question": "Does the opportunity to punish free riders sustain cooperation in public goods games?",
+   "source": "Fehr & Gächter (2000)",
+   "venue": "American Economic Review",
+   "contested": false
+  },
+  {
+   "id": 36,
+   "question": "Can local communities sustainably govern common-pool resources without privatisation or central state control?",
+   "source": "Ostrom (1990)",
+   "venue": "Governing the Commons (book, Cambridge University Press)",
+   "contested": false
+  },
+  {
+   "id": 37,
+   "question": "Can introducing a monetary fine for an undesirable behaviour actually increase that behaviour?",
+   "source": "Gneezy & Rustichini (2000)",
+   "venue": "Journal of Legal Studies",
+   "contested": false
+  },
+  {
+   "id": 38,
+   "question": "Do expected tangible rewards undermine intrinsic motivation for an interesting activity?",
+   "source": "Deci, Koestner & Ryan (1999)",
+   "venue": "Psychological Bulletin",
+   "contested": false
+  },
+  {
+   "id": 39,
+   "question": "Does praising children for intelligence rather than effort undermine their motivation and performance after failure?",
+   "source": "Mueller & Dweck (1998)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 40,
+   "question": "Do specific, difficult goals lead to higher performance than vague \"do your best\" goals?",
+   "source": "Locke & Latham (2002)",
+   "venue": "American Psychologist",
+   "contested": false
+  },
+  {
+   "id": 41,
+   "question": "Do individuals exert less effort when working collectively than when working alone?",
+   "source": "Latané, Williams & Harkins (1979)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 42,
+   "question": "Does group discussion shift members' attitudes toward more extreme positions than their initial individual views?",
+   "source": "Moscovici & Zavalloni (1969)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 43,
+   "question": "Does the presence of others improve performance on simple tasks but impair it on complex ones?",
+   "source": "Zajonc (1965)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 44,
+   "question": "Is a lack of social relationships associated with a mortality risk comparable to established risk factors like smoking?",
+   "source": "Holt-Lunstad, Smith & Layton (2010)",
+   "venue": "PLoS Medicine",
+   "contested": false
+  },
+  {
+   "id": 45,
+   "question": "Does rising national income over time increase average reported happiness within a country?",
+   "source": "Easterlin (1974)",
+   "venue": "Chapter in David & Reder (Eds.), Nations and Households in Economic Growth",
+   "contested": true
+  },
+  {
+   "id": 46,
+   "question": "Are people less happy when their minds wander away from what they are currently doing?",
+   "source": "Killingsworth & Gilbert (2010)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 47,
+   "question": "Does writing about traumatic experiences improve physical health?",
+   "source": "Pennebaker & Beall (1986)",
+   "venue": "Journal of Abnormal Psychology",
+   "contested": true
+  },
+  {
+   "id": 48,
+   "question": "Do children imitate aggressive behaviour they observe in an adult model, even without being rewarded?",
+   "source": "Bandura, Ross & Ross (1961)",
+   "venue": "Journal of Abnormal and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 49,
+   "question": "Do teachers' expectations about students' intellectual potential influence those students' later intellectual development?",
+   "source": "Rosenthal & Jacobson (1968)",
+   "venue": "Pygmalion in the Classroom (book)",
+   "contested": true
+  },
+  {
+   "id": 50,
+   "question": "Can a brief intervention targeting students' sense of social belonging reduce racial achievement gaps?",
+   "source": "Walton & Cohen (2011)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 51,
+   "question": "Does childhood self-control predict adult health, wealth and criminal outcomes, independent of intelligence and social class?",
+   "source": "Moffitt et al. (2011)",
+   "venue": "Proceedings of the National Academy of Sciences",
+   "contested": false
+  },
+  {
+   "id": 52,
+   "question": "Do intensive early childhood education programmes for disadvantaged children yield high long-term economic returns?",
+   "source": "Heckman, Moon, Pinto, Savelyev & Yavitz (2010)",
+   "venue": "Journal of Public Economics",
+   "contested": false
+  },
+  {
+   "id": 53,
+   "question": "Have average scores on intelligence tests risen substantially across generations in many countries?",
+   "source": "Flynn (1987)",
+   "venue": "Psychological Bulletin",
+   "contested": false
+  },
+  {
+   "id": 54,
+   "question": "Does the heritability of children's cognitive ability depend on their family's socioeconomic status?",
+   "source": "Turkheimer, Haley, Waldron, D'Onofrio & Gottesman (2003)",
+   "venue": "Psychological Science",
+   "contested": false
+  },
+  {
+   "id": 55,
+   "question": "Do socioeconomic disparities in children's language processing and vocabulary already appear in toddlerhood?",
+   "source": "Fernald, Marchman & Weisleder (2013)",
+   "venue": "Developmental Science",
+   "contested": false
+  },
+  {
+   "id": 56,
+   "question": "Do young children fail to understand that others can hold false beliefs about the world?",
+   "source": "Wimmer & Perner (1983)",
+   "venue": "Cognition",
+   "contested": false
+  },
+  {
+   "id": 57,
+   "question": "Do children with autism show specific difficulties in attributing false beliefs to others?",
+   "source": "Baron-Cohen, Leslie & Frith (1985)",
+   "venue": "Cognition",
+   "contested": false
+  },
+  {
+   "id": 58,
+   "question": "Can infants' attachment to caregivers be classified into distinct patterns based on responses to brief separations?",
+   "source": "Ainsworth, Blehar, Waters & Wall (1978)",
+   "venue": "Patterns of Attachment (book)",
+   "contested": false
+  },
+  {
+   "id": 59,
+   "question": "Do adult romantic relationships reflect attachment styles analogous to those identified in infant–caregiver bonds?",
+   "source": "Hazan & Shaver (1987)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 60,
+   "question": "Do personality traits continue to change systematically in mean level across the adult lifespan?",
+   "source": "Roberts, Walton & Viechtbauer (2006)",
+   "venue": "Psychological Bulletin",
+   "contested": false
+  },
+  {
+   "id": 61,
+   "question": "Is the five-factor structure of personality traits replicable across diverse cultures and languages?",
+   "source": "McCrae & Costa (1997)",
+   "venue": "American Psychologist",
+   "contested": false
+  },
+  {
+   "id": 62,
+   "question": "Does childhood conscientiousness predict longevity?",
+   "source": "Friedman, Tucker, Tomlinson-Keasey, Schwartz, Wingard & Criqui (1993)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 63,
+   "question": "Can digital footprints, such as Facebook likes, accurately predict private traits like personality and political views?",
+   "source": "Kosinski, Stillwell & Graepel (2013)",
+   "venue": "Proceedings of the National Academy of Sciences",
+   "contested": false
+  },
+  {
+   "id": 64,
+   "question": "Do national cultures differ systematically on dimensions such as individualism–collectivism and power distance?",
+   "source": "Hofstede (1980)",
+   "venue": "Culture's Consequences (book, Sage)",
+   "contested": false
+  },
+  {
+   "id": 65,
+   "question": "Do East Asians attend more to contextual information than Westerners when perceiving visual scenes?",
+   "source": "Masuda & Nisbett (2001)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 66,
+   "question": "Are psychology's research participants drawn largely from societies unrepresentative of humanity as a whole?",
+   "source": "Henrich, Heine & Norenzayan (2010)",
+   "venue": "Behavioral and Brain Sciences",
+   "contested": false
+  },
+  {
+   "id": 67,
+   "question": "Do cultures differ in whether people construe the self as independent of, or interdependent with, others?",
+   "source": "Markus & Kitayama (1991)",
+   "venue": "Psychological Review",
+   "contested": false
+  },
+  {
+   "id": 68,
+   "question": "Do political liberals and conservatives rely on different sets of moral foundations?",
+   "source": "Graham, Haidt & Nosek (2009)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 69,
+   "question": "Are moral judgments driven primarily by quick intuitions, with reasoning serving mostly as post hoc justification?",
+   "source": "Haidt (2001)",
+   "venue": "Psychological Review",
+   "contested": false
+  },
+  {
+   "id": 70,
+   "question": "Do personal moral dilemmas engage emotion-related brain regions more strongly than impersonal moral dilemmas?",
+   "source": "Greene, Sommerville, Nystrom, Darley & Cohen (2001)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 71,
+   "question": "Does higher numeracy increase polarisation when people interpret data on politically charged issues?",
+   "source": "Kahan, Peters, Dawson & Slovic (2017)",
+   "venue": "Behavioural Public Policy",
+   "contested": false
+  },
+  {
+   "id": 72,
+   "question": "When exposed to the same mixed evidence, do people with opposing views become more polarised?",
+   "source": "Lord, Ross & Lepper (1979)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  },
+  {
+   "id": 73,
+   "question": "Does false news spread farther, faster and more broadly than true news on social media?",
+   "source": "Vosoughi, Roy & Aral (2018)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 74,
+   "question": "Do individual choices, more than algorithmic ranking, limit social media users' exposure to cross-cutting political content?",
+   "source": "Bakshy, Messing & Adamic (2015)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 75,
+   "question": "Can emotional states be transmitted between people through online social networks without direct interaction?",
+   "source": "Kramer, Guillory & Hancock (2014)",
+   "venue": "Proceedings of the National Academy of Sciences",
+   "contested": true
+  },
+  {
+   "id": 76,
+   "question": "Does obesity spread through social networks, with people's risk rising when their friends become obese?",
+   "source": "Christakis & Fowler (2007)",
+   "venue": "New England Journal of Medicine",
+   "contested": true
+  },
+  {
+   "id": 77,
+   "question": "Can a message reach a distant stranger through a short chain of personal acquaintances?",
+   "source": "Travers & Milgram (1969)",
+   "venue": "Sociometry",
+   "contested": false
+  },
+  {
+   "id": 78,
+   "question": "Do many real-world networks combine high local clustering with short average path lengths between nodes?",
+   "source": "Watts & Strogatz (1998)",
+   "venue": "Nature",
+   "contested": false
+  },
+  {
+   "id": 79,
+   "question": "Do people preferentially form social ties with others similar to themselves in race, education and values?",
+   "source": "McPherson, Smith-Lovin & Cook (2001)",
+   "venue": "Annual Review of Sociology",
+   "contested": false
+  },
+  {
+   "id": 80,
+   "question": "Can mild individual preferences for similar neighbours generate high levels of residential segregation?",
+   "source": "Schelling (1971)",
+   "venue": "Journal of Mathematical Sociology",
+   "contested": false
+  },
+  {
+   "id": 81,
+   "question": "Does moving to a lower-poverty neighbourhood in childhood improve adult economic outcomes?",
+   "source": "Chetty, Hendren & Katz (2016)",
+   "venue": "American Economic Review",
+   "contested": false
+  },
+  {
+   "id": 82,
+   "question": "Does a criminal record reduce job callbacks, and does this penalty differ by applicant race?",
+   "source": "Pager (2003)",
+   "venue": "American Journal of Sociology",
+   "contested": false
+  },
+  {
+   "id": 83,
+   "question": "Has participation in civic associations and other forms of social capital declined in the United States?",
+   "source": "Putnam (2000)",
+   "venue": "Bowling Alone (book, Simon & Schuster)",
+   "contested": false
+  },
+  {
+   "id": 84,
+   "question": "Is neighbourhood collective efficacy, meaning social cohesion plus willingness to intervene, associated with lower violent crime?",
+   "source": "Sampson, Raudenbush & Earls (1997)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 85,
+   "question": "Do visible signs of others' norm violations, such as graffiti, increase people's own norm-violating behaviour?",
+   "source": "Keizer, Lindenberg & Steg (2008)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 86,
+   "question": "Does informing households about their neighbours' energy use change their own consumption?",
+   "source": "Schultz, Nolan, Cialdini, Goldstein & Griskevicius (2007)",
+   "venue": "Psychological Science",
+   "contested": false
+  },
+  {
+   "id": 87,
+   "question": "Are hotel guests more likely to reuse towels when told that most other guests do so?",
+   "source": "Goldstein, Cialdini & Griskevicius (2008)",
+   "venue": "Journal of Consumer Research",
+   "contested": false
+  },
+  {
+   "id": 88,
+   "question": "Do societies with greater income inequality have worse health and more social problems?",
+   "source": "Wilkinson & Pickett (2009)",
+   "venue": "The Spirit Level (book, Allen Lane)",
+   "contested": true
+  },
+  {
+   "id": 89,
+   "question": "Does occupational grade predict mortality, even among office-based civil servants in stable employment?",
+   "source": "Marmot, Shipley & Rose (1984)",
+   "venue": "The Lancet",
+   "contested": false
+  },
+  {
+   "id": 90,
+   "question": "Has the share of children earning more than their parents declined across US birth cohorts?",
+   "source": "Chetty, Grusky, Hell, Hendren, Manduca & Narang (2017)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 91,
+   "question": "Does raising the minimum wage necessarily reduce employment in low-wage industries?",
+   "source": "Card & Krueger (1994)",
+   "venue": "American Economic Review",
+   "contested": false
+  },
+  {
+   "id": 92,
+   "question": "Does expanding access to microcredit substantially transform the economic lives of poor households?",
+   "source": "Banerjee, Duflo, Glennerster & Kinnan (2015)",
+   "venue": "American Economic Journal: Applied Economics",
+   "contested": false
+  },
+  {
+   "id": 93,
+   "question": "Does mass deworming of schoolchildren improve school attendance, including among untreated children nearby?",
+   "source": "Miguel & Kremer (2004)",
+   "venue": "Econometrica",
+   "contested": true
+  },
+  {
+   "id": 94,
+   "question": "Do female leaders of village councils invest in different public goods than male leaders?",
+   "source": "Chattopadhyay & Duflo (2004)",
+   "venue": "Econometrica",
+   "contested": false
+  },
+  {
+   "id": 95,
+   "question": "Does social pressure, such as publicising neighbours' voting records, increase voter turnout?",
+   "source": "Gerber, Green & Larimer (2008)",
+   "venue": "American Political Science Review",
+   "contested": false
+  },
+  {
+   "id": 96,
+   "question": "Are democratic states less likely to fight wars against one another?",
+   "source": "Maoz & Russett (1993)",
+   "venue": "American Political Science Review",
+   "contested": false
+  },
+  {
+   "id": 97,
+   "question": "Do institutions established during colonisation explain long-run differences in countries' economic development?",
+   "source": "Acemoglu, Johnson & Robinson (2001)",
+   "venue": "American Economic Review",
+   "contested": false
+  },
+  {
+   "id": 98,
+   "question": "Do quick judgments of candidates' competence based solely on facial appearance predict election outcomes?",
+   "source": "Todorov, Mandisodza, Goren & Hall (2005)",
+   "venue": "Science",
+   "contested": false
+  },
+  {
+   "id": 99,
+   "question": "Are most citizens' political beliefs weakly organised and ideologically inconsistent?",
+   "source": "Converse (1964)",
+   "venue": "Chapter in Apter (Ed.), Ideology and Discontent",
+   "contested": false
+  },
+  {
+   "id": 100,
+   "question": "Does agreeing to a small initial request increase compliance with a larger subsequent request?",
+   "source": "Freedman & Fraser (1966)",
+   "venue": "Journal of Personality and Social Psychology",
+   "contested": false
+  }
+ ]
+}
