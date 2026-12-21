@@ -15,8 +15,8 @@ Aby losować kolejność pozycji wewnątrz podskal, ustaw `CONFIG.RANDOMIZE_WITH
 1. **Arkusz i skrypt.** Utwórz nowy Arkusz Google → Rozszerzenia → Apps Script → wklej `Code.gs` → zapisz.
 2. **Aplikacja internetowa.** Wdróż → Nowe wdrożenie → typ: Aplikacja internetowa; „Wykonaj jako”: Ja; „Kto ma dostęp”: Każdy.
    Zatwierdź uprawnienia i skopiuj URL kończący się na `/exec`.
-3. **Konfiguracja strony.** W `index.html` uzupełnij obiekt `CONFIG`: `ENDPOINT` (URL z kroku 2) i `CONTACT` (adres e-mail).
-4. **GitHub Pages.** Wrzuć folder do repozytorium z włączonym GitHub Pages, np. `vizline/swpsPoznan/fobo-ekspert/`.
+3. **Konfiguracja strony.** W `index.html` uzupełnij obiekt `CONFIG`: `ENDPOINT` (URL z kroku 2) i `CONTACT` (adres e-mail; już uzupełniony).
+4. **GitHub Pages.** Wrzuć folder do repozytorium z włączonym GitHub Pages, np. `vizline/vizline.github.io/GenAIFOBO/` (adres: https://vizline.github.io/GenAIFOBO/).
 5. **Test.** Otwórz stronę z `?reset=1`, przejdź całą procedurę i sprawdź, czy w arkuszu pojawiły się zakładki `Pozycje`, `Sedziowie` i `Surowe`.
    Testowe wiersze usuń przed wysłaniem linków.
 
