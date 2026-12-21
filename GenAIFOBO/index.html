@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>GenAI-FOBO · Ocena ekspercka</title>
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1d2330; --muted:#5b6474; --line:#dde1e8;
+    --accent:#2f5d8a; --accent-ink:#ffffff; --err:#b3261e; --tip:#fffbea; --tip-line:#e8d68a;
+    --E:#1f7a6d; --C:#a35d00; --I:#6b3fa0;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .wrap{max-width:780px;margin:0 auto;padding:24px 18px 64px}
+  h1{font-size:1.55rem;line-height:1.25;margin:.2em 0 .6em}
+  h2{font-size:1.2rem;margin:1.4em 0 .5em}
+  h3{font-size:1.02rem;margin:1.1em 0 .4em}
+  p{margin:.5em 0 .9em}
+  ul{padding-left:1.25em;margin:.4em 0 1em} li{margin:.25em 0}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:14px 0}
+  .muted{color:var(--muted)} .small{font-size:.88rem}
+  .en{font-family:Georgia,"Times New Roman",serif}
+  .box{background:#f1f4f8;border-left:4px solid var(--accent);border-radius:6px;padding:12px 14px;margin:12px 0}
+  .sub{border-left:5px solid;padding:10px 14px;margin:10px 0;background:#fafbfc;border-radius:6px}
+  .sub.E{border-color:var(--E)} .sub.C{border-color:var(--C)} .sub.I{border-color:var(--I)}
+  .tag{display:inline-block;font-size:.8rem;font-weight:600;letter-spacing:.02em;color:#fff;border-radius:999px;padding:2px 10px}
+  .tag.E{background:var(--E)} .tag.C{background:var(--C)} .tag.I{background:var(--I)}
+  .code{font-size:.8rem;color:var(--muted);margin-left:6px}
+  .item{font-size:1.28rem;line-height:1.45;margin:14px 0 6px}
+  .stem{display:block;font-size:.95rem;color:var(--muted);margin-bottom:4px}
+  .progress{height:6px;background:var(--line);border-radius:999px;overflow:hidden;margin:4px 0 6px}
+  .progress>div{height:100%;background:var(--accent);transition:width .2s}
+  fieldset{border:0;margin:18px 0 0;padding:0;position:relative;min-width:0}
+  legend{font-weight:600;padding:0;margin-bottom:6px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts.col{flex-direction:column}
+  .opt{position:relative;flex:1 1 140px;display:flex;min-width:0}
+  .opts.col .opt{flex:1 1 auto}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt span{display:block;width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 11px;
+    background:#fff;cursor:pointer;font-size:.93rem;line-height:1.3;transition:background .1s,border-color .1s}
+  .opt span b{display:inline-block;min-width:1.4em}
+  .opt input:focus-visible + span{outline:2px solid var(--accent);outline-offset:2px}
+  .opt input:checked + span{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+  textarea,input[type=text],input[type=number]{width:100%;font:inherit;border:1px solid var(--line);border-radius:8px;padding:9px 11px;background:#fff}
+  textarea{min-height:76px;resize:vertical}
+  .nav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+  button{font:inherit;font-weight:600;border-radius:8px;padding:10px 20px;cursor:pointer;border:1px solid var(--accent);
+    background:var(--accent);color:var(--accent-ink)}
+  button.ghost{background:transparent;color:var(--accent)}
+  button:disabled{opacity:.55;cursor:default}
+  .err{color:var(--err);font-weight:600;margin-top:12px;min-height:1.2em}
+  details{margin:6px 0 10px} summary{cursor:pointer;color:var(--accent);font-size:.92rem}
+  details ol{margin:.5em 0;padding-left:0;list-style:none}
+  details li{font-size:.92rem;margin:.2em 0}
+  .scale{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.88rem;color:var(--muted)}
+  table.anch{border-collapse:collapse;width:100%;font-size:.9rem;margin:6px 0 12px}
+  table.anch td{border-top:1px solid var(--line);padding:5px 6px;vertical-align:top}
+  table.anch td:first-child{width:2.2em;font-weight:600}
+  /* podpowiedzi */
+  .hint{display:inline-block;margin-left:6px;vertical-align:1px}
+  .hint-btn{width:20px;height:20px;padding:0;border-radius:50%;border:1px solid var(--accent);background:#fff;color:var(--accent);
+    font:700 12px/18px system-ui,sans-serif;cursor:help;display:inline-flex;align-items:center;justify-content:center}
+  .hint-box{display:none;position:absolute;left:0;right:0;top:1.7em;z-index:20;background:var(--tip);border:1px solid var(--tip-line);
+    border-radius:8px;padding:10px 12px;font-size:.88rem;font-weight:400;line-height:1.5;color:var(--ink);
+    box-shadow:0 6px 18px rgba(0,0,0,.12)}
+  .hint:hover .hint-box,.hint:focus-within .hint-box{display:block}
+  .hint-demo{display:inline-flex;width:18px;height:18px;border-radius:50%;border:1px solid var(--accent);color:var(--accent);
+    font:700 11px/16px system-ui,sans-serif;align-items:center;justify-content:center;vertical-align:1px}
+  @media (max-width:520px){ .opt{flex:1 1 100%} .item{font-size:1.14rem} .card{padding:16px} }
+</style>
+</head>
+<body>
+<div class="wrap"><div id="app"></div></div>
+<noscript>Ta strona wymaga włączonej obsługi JavaScript.</noscript>
+<script>
+/* =====================================================================
+   KONFIGURACJA
+   ===================================================================== */
+const CONFIG = {
+  // URL aplikacji internetowej Google Apps Script (kończy się na /exec).
+  ENDPOINT: 'https://script.google.com/macros/s/AKfycbwN-QKy0lDy1Z-1PsuhLhsupIbcgHpv4Kqw89GbkKSrdkM_zznG4HmRgUwIdxEvDuQnCg/exec',
+  RESEARCHER: 'dr Maciej Kościelniak, Uniwersytet SWPS w Poznaniu',
+  CONTACT: '[adres e-mail]',
+  // Kolejność: podskale zawsze E → C → I; pozycje w podskali w kolejności numeracji.
+  // Ustaw true, aby losować kolejność pozycji wewnątrz każdej podskali.
+  RANDOMIZE_WITHIN_SUBSCALE: false,
+  VERSION: 'genai-fobo-expert-1.1',
+  STORAGE_KEY: 'genai_fobo_expert_v1'
+};
+
+/* ===================================================================== */
+const SUB_ORDER = ['E', 'C', 'I'];
+const SUBSCALES = {
+  E: { pl: 'Ekonomiczny FOBO', en: 'Economic FOBO',
+       def: 'Lęk przed utratą — wskutek rozwoju GenAI — wartości na rynku pracy: możliwości zatrudnienia, zarobków i bezpieczeństwa finansowego.' },
+  C: { pl: 'Kompetencyjny FOBO', en: 'Competence FOBO',
+       def: 'Lęk, że wskutek rozwoju GenAI własna wiedza, umiejętności i doświadczenie staną się zbędne lub mniej potrzebne do wykonywania zadań.' },
+  I: { pl: 'Tożsamościowy FOBO', en: 'Identity FOBO',
+       def: 'Lęk przed utratą — wskutek rozwoju GenAI — cenionych aspektów Ja: poczucia własnej wartości, wyjątkowości i sensu oraz szacunku i uznania ze strony innych.' }
+};
+
+// [kod, podskala, treść (dokończenie „How worried do you feel that…”), eksploracyjna?]
+const ITEM_DATA = [
+  ['E1','E','GenAI may make it harder for me to find work in the future.'],
+  ['E2','E','GenAI may eventually leave no place for me in my line of work.'],
+  ['E3','E','GenAI may reduce how much I can earn.'],
+  ['E4','E','GenAI may limit my opportunities for career advancement.'],
+  ['E5','E','employers and clients may increasingly choose GenAI over people with skills like mine.'],
+  ['E6','E','GenAI may threaten my long-term financial security.'],
+  ['E7','E','GenAI may reduce the number of career paths available to me.'],
+  ['E8','E','GenAI may force me to settle for work below my qualifications.'],
+  ['E9','E','GenAI may make me less competitive in the labour market.'],
+  ['E10','E','GenAI may make my income less predictable.'],
+  ['E11','E','GenAI may weaken my ability to negotiate better pay.'],
+  ['E12','E','GenAI may push me out of my profession sooner than I had planned.'],
+  ['E13','E','GenAI may eventually make it difficult for me to support myself financially.'],
+  ['E14','E','GenAI may make me easy to replace at work.'],
+  ['C1','C','GenAI may make skills I have worked hard to develop unnecessary.'],
+  ['C2','C','my knowledge may become unnecessary when anyone can get answers from GenAI.'],
+  ['C3','C','GenAI may reduce the importance of the experience I have gained.'],
+  ['C4','C','GenAI may make the knowledge I gained through education less useful.'],
+  ['C5','C','because of GenAI, the skills I rely on today may not be enough tomorrow.'],
+  ['C6','C','GenAI may do the things I am good at better than I can.'],
+  ['C7','C','GenAI may turn what I can do into something anyone can do.'],
+  ['C8','C','GenAI may make my ability to solve complex problems less needed.'],
+  ['C9','C','GenAI may make my ability to come up with original ideas less needed.'],
+  ['C10','C','my own judgment may matter less as people come to rely on GenAI.'],
+  ['C11','C','GenAI may soon do the things I do best without needing me.'],
+  ['C12','C','relying on GenAI may gradually erode skills I am good at now.', true],
+  ['I1','I','GenAI may undermine an important part of who I am.'],
+  ['I2','I','GenAI may take away part of what makes me feel valuable as a person.'],
+  ['I3','I','GenAI may undermine my sense of who I am in my work.'],
+  ['I4','I','GenAI may make what sets me apart from others seem ordinary.'],
+  ['I5','I','GenAI may make achievements I am proud of feel less meaningful.'],
+  ['I6','I','others may respect me less if GenAI can do what I do.'],
+  ['I7','I','GenAI may diminish the standing I have earned among people in my field.'],
+  ['I8','I','GenAI may make my contributions less meaningful.'],
+  ['I9','I','because of GenAI, people may no longer give me credit for my work.'],
+  ['I10','I','GenAI may make me less needed by others.'],
+  ['I11','I','GenAI may take away a role that gives my life meaning.'],
+  ['I12','I','GenAI may lower the prestige of people who do the kind of work I do.', true],
+  ['I13','I','what I do may come to be seen as less impressive because GenAI can do it.']
+];
+const ITEMS = ITEM_DATA.map(([id, sub, text, explor]) => ({ id, sub, text, explor: !!explor }));
+const ITEM_BY_ID = Object.fromEntries(ITEMS.map(i => [i.id, i]));
+
+/* ---------- podpowiedzi ---------- */
+const HINTS = {
+  rel: {
+    E: 'Podskala ekonomiczna powinna mierzyć obawę przed utratą własnej wartości na rynku pracy: szans na znalezienie i utrzymanie pracy, wysokości i stabilności zarobków, możliwości rozwoju kariery oraz bezpieczeństwa finansowego. Przedmiotem straty jest to, co osoba może uzyskać dzięki swojej pracy, a nie sama przydatność jej umiejętności (wymiar kompetencyjny) ani obraz siebie (wymiar tożsamościowy). Pozycja jest w pełni trafna, jeśli dotyczy sytuacji samej osoby, np. jej pozycji na rynku pracy, a nie losu całego zawodu czy stanowiska.',
+    C: 'Podskala kompetencyjna powinna mierzyć obawę, że wiedza, umiejętności, zdolności i doświadczenie osoby staną się zbędne lub mniej potrzebne do wykonywania zadań, ponieważ GenAI wykona je lepiej, szybciej albo udostępni każdemu. Przedmiotem straty jest funkcjonalna przydatność kompetencji, a nie ich cena na rynku pracy (wymiar ekonomiczny) ani ich znaczenie dla obrazu siebie (wymiar tożsamościowy). Pozycja jest w pełni trafna, jeśli wskazuje konkretny zasób kompetencyjny i jego przyszłą zbędność.',
+    I: 'Podskala tożsamościowa powinna mierzyć obawę przed utratą cenionych aspektów Ja: źródeł poczucia własnej wartości, wyjątkowości, ciągłości tożsamości, sensu pełnionych ról oraz szacunku, statusu i uznania ze strony innych. Przedmiotem straty jest to, kim osoba jest dla siebie i dla innych, niezależnie od tego, czy zagrożona jest jej sytuacja materialna lub przydatność jej umiejętności. Pozycja jest w pełni trafna, jeśli dotyczy przyszłej utraty takiego aspektu, a nie obecnego poziomu samooceny.'
+  },
+  cla: 'Proszę ocenić, czy pozycję można zrozumieć tylko w jeden sposób i czy przeciętny respondent, także student i osoba, dla której angielski nie jest językiem ojczystym, zrozumie ją bez wysiłku. Warto zwrócić uwagę na pozycje dwuczłonowe (dwie treści w jednym zdaniu), niejasne odniesienia (np. „value” — jaka i dla kogo?), słownictwo specjalistyczne, długość zdania oraz ukryte założenia (np. że GenAI na pewno coś potrafi). Ocena 3 oznacza, że wystarczy zmienić pojedyncze słowo lub zwrot.',
+  pur: {
+    base: 'Wszystkie pozycje mają mierzyć obawę przed przyszłą stratą. Inną odpowiedź należy wybrać, jeśli wysoki wynik mógłby wynikać głównie z czegoś innego: z obecnej niskiej samooceny lub braku kompetencji („obecny stan”), z przekonania, że działania adaptacyjne nic nie dadzą („radzenie sobie”), albo z konstruktu takiego jak niepewność zatrudnienia, ogólny lęk przed technologią czy poczucie niesprawiedliwości („inny konstrukt”).',
+    E: ' W tej podskali najczęstszym ryzykiem są pozycje mierzące klasyczną niepewność zatrudnienia lub zawodu zamiast spadku własnej wartości na rynku pracy.',
+    C: ' W tej podskali najczęstszym ryzykiem są pozycje mierzące presję ciągłego doszkalania się albo przekonanie, że nauka nie ma sensu.',
+    I: ' W tej podskali najczęstszym ryzykiem są pozycje mierzące obecną samoocenę, poczucie sensu życia lub nastrój depresyjny zamiast obawy przed ich utratą.'
+  },
+  app: 'Skala ma być stosowana także wśród studentów oraz osób bezrobotnych, przebywających na urlopach czy na emeryturze. Odpowiedź „Nie” oznacza, że pozycja zakłada obecne zatrudnienie (np. pracodawcę, negocjowanie płacy, awans) i osoba niepracująca nie mogłaby na nią sensownie odpowiedzieć. „Częściowo” oznacza, że da się na nią odpowiedzieć, myśląc o przyszłej pracy, ale wymaga to od respondenta dodatkowej interpretacji.',
+  bel: {
+    C12: 'Ta pozycja opisuje inny mechanizm niż pozostałe: obawę, że umiejętności osłabną wskutek własnego korzystania z GenAI (odciążanie poznawcze, utrata umiejętności przez nieużywanie), a nie dlatego, że GenAI je zastąpi lub zdewaluuje. Proszę ocenić, czy taki lęk przed „starzeniem się” przez zanik umiejętności mieści się w definicji GenAI-FOBO, czy jest odrębnym konstruktem, który lepiej mierzyć osobno.',
+    I12: 'Ta pozycja dotyczy statusu grupy (osób wykonujących podobną pracę), a nie statusu samej osoby. Zgodnie z teorią tożsamości społecznej zagrożenie dla prestiżu własnej grupy może być ważnym źródłem lęku, ale może też tworzyć odrębny czynnik. Proszę ocenić, czy treść tej pozycji należy do tożsamościowego wymiaru GenAI-FOBO.'
+  },
+  com: 'Komentarz jest szczególnie cenny przy ocenach 1–2. Najbardziej przydatne są konkretne propozycje: alternatywne brzmienie po angielsku, wskazanie słowa, które budzi wątpliwości, albo informacja, do której innej podskali lub konstruktu pozycja lepiej pasuje.',
+  cov: {
+    E: 'Pełne pokrycie oznacza, że podskala obejmuje m.in.: szanse na znalezienie pracy, wysokość i przewidywalność zarobków, rozwój kariery i dostępne ścieżki zawodowe, konkurencyjność i zastępowalność na rynku pracy oraz długoterminowe bezpieczeństwo finansowe. Proszę wskazać aspekty pominięte oraz pozycje, które się powtarzają lub są zbędne.',
+    C: 'Pełne pokrycie oznacza, że podskala obejmuje m.in.: wiedzę (także zdobytą w trakcie edukacji), umiejętności, doświadczenie, złożone zdolności poznawcze (rozwiązywanie problemów, kreatywność, osąd), względną przewagę kompetencyjną (czy to, co potrafię, pozostaje rzadkie) oraz wystarczalność kompetencji w przyszłości. Proszę wskazać aspekty pominięte oraz pozycje, które się powtarzają lub są zbędne.',
+    I: 'Pełne pokrycie oznacza, że podskala obejmuje m.in.: ciągłość tożsamości i tożsamość związaną z pracą, źródła poczucia własnej wartości, wyjątkowość, znaczenie osiągnięć i własnego wkładu, szacunek, status i uznanie (także uznanie autorstwa), poczucie bycia potrzebnym oraz sens pełnionych ról. Proszę wskazać aspekty pominięte oraz pozycje, które się powtarzają lub są zbędne.'
+  }
+};
+
+const OPT = {
+  rel: [['1','Nie odpowiada definicji'], ['2','Odpowiada w niewielkim stopniu'], ['3','Odpowiada w dużym stopniu'], ['4','W pełni odpowiada']],
+  cla: [['1','Niejasna'], ['2','Wymaga istotnej przeróbki'], ['3','Wymaga drobnej poprawki'], ['4','Całkowicie jasna']],
+  pur: [
+    ['future_loss','Obawę przed przyszłą stratą — zgodnie z założeniem'],
+    ['current_state','Raczej obecny stan lub cechę (np. samoocenę, obecne kompetencje)'],
+    ['coping','Raczej radzenie sobie lub sensowność działań adaptacyjnych'],
+    ['other','Raczej inny konstrukt (proszę wskazać w komentarzu)']
+  ],
+  app: [['yes','Tak'], ['partly','Częściowo'], ['no','Nie']],
+  bel: [['yes','Tak'], ['no','Nie'], ['unsure','Trudno powiedzieć']],
+  cov: [['1','W niewielkim stopniu'], ['2','W umiarkowanym stopniu'], ['3','W dużym stopniu'], ['4','W pełni']],
+  spec: [
+    ['work_org','Psychologia pracy i organizacji'], ['social','Psychologia społeczna'],
+    ['psychometrics','Psychometria / metodologia'], ['human_ai','Interakcja człowiek–AI'], ['other','Inna']
+  ],
+  degree: [['mgr','mgr'], ['dr','dr'], ['dr_hab','dr hab.'], ['prof','prof.']],
+  eng: [['basic','Podstawowa'], ['good','Dobra'], ['very_good','Bardzo dobra'], ['native','Biegła / natywna']]
+};
+
+/* ---------- stan ---------- */
+const app = document.getElementById('app');
+let state, STEPS;
+
+function qp(name){ return new URLSearchParams(location.search).get(name); }
+function makeId(){
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  return 'u' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+}
+function shuffle(a){
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+function makeOrder(){
+  return SUB_ORDER.flatMap(k => {
+    const ids = ITEMS.filter(i => i.sub === k).map(i => i.id);
+    return CONFIG.RANDOMIZE_WITHIN_SUBSCALE ? shuffle(ids) : ids;
+  });
+}
+// Sekwencja kroków: [wprowadzenie do podskali, pozycje, pokrycie podskali] × 3, potem uwagi końcowe.
+function buildSteps(order){
+  const steps = [];
+  SUB_ORDER.forEach(k => {
+    steps.push({ t: 'block', sub: k });
+    order.filter(id => ITEM_BY_ID[id].sub === k).forEach(id => steps.push({ t: 'item', id }));
+    steps.push({ t: 'cov', sub: k });
+  });
+  steps.push({ t: 'final' });
+  return steps;
+}
+function newState(){
+  return {
+    v: CONFIG.VERSION, uid: makeId(), judge: qp('judge') || '',
+    screen: 'welcome', step: 0, order: makeOrder(),
+    meta: {}, ratings: {}, coverage: { E: {}, C: {}, I: {} }, general: '',
+    startedAt: new Date().toISOString(), finishedAt: null, submitted: null, itemEnter: null
+  };
+}
+function save(){ try { localStorage.setItem(CONFIG.STORAGE_KEY, JSON.stringify(state)); } catch(e){} }
+function load(){
+  if (qp('reset') === '1'){ try { localStorage.removeItem(CONFIG.STORAGE_KEY); } catch(e){} }
+  try {
+    const s = JSON.parse(localStorage.getItem(CONFIG.STORAGE_KEY));
+    if (s && s.v === CONFIG.VERSION && Array.isArray(s.order) && s.order.length === ITEMS.length) return s;
+  } catch(e){}
+  return newState();
+}
+
+/* ---------- pomocnicze widoki ---------- */
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function hint(text){
+  return text ? `<span class="hint"><button type="button" class="hint-btn" aria-label="Podpowiedź">?</button>` +
+    `<span class="hint-box" role="tooltip">${esc(text)}</span></span>` : '';
+}
+function radios(key, options, value, numbered, column){
+  const name = key.replace(/\W/g, '_');
+  return `<div class="opts${column ? ' col' : ''}" role="radiogroup">` + options.map(([v, label]) =>
+    `<label class="opt"><input type="radio" name="${name}" data-k="${key}" value="${esc(v)}" ${String(value) === String(v) ? 'checked' : ''}>
+     <span>${numbered ? `<b>${esc(v)}</b> ` : ''}${esc(label)}</span></label>`).join('') + `</div>`;
+}
+function q(title, body, hintText, extraStyle){
+  return `<fieldset${extraStyle ? ` style="${extraStyle}"` : ''}><legend>${title}${hint(hintText)}</legend>${body}</fieldset>`;
+}
+function nav(prev, nextLabel, act){
+  return `<div class="nav">
+    ${prev ? `<button class="ghost" data-act="prev">Wstecz</button>` : '<span></span>'}
+    <button data-act="${act || 'next'}" id="nextBtn">${nextLabel || 'Dalej'}</button></div><div class="err" id="err"></div>`;
+}
+function itemsDone(){
+  let n = 0;
+  for (let i = 0; i < state.step && i < STEPS.length; i++) if (STEPS[i].t === 'item') n++;
+  return n;
+}
+function progress(){
+  const pct = Math.round(itemsDone() / ITEMS.length * 100);
+  return `<div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>`;
+}
+function respondentBox(){
+  return `<div class="box en small">
+    <p style="margin-top:0"><b>Respondent instruction:</b> The statements below describe ways in which the development of generative
+    artificial intelligence (hereafter: GenAI; e.g., ChatGPT, Gemini, Claude) could affect people. Thinking about the coming years,
+    please indicate how worried you feel about each of them.</p>
+    <p><b>How worried do you feel that…</b></p>
+    <div class="scale"><span>1 = not at all worried</span><span>2 = slightly worried</span><span>3 = moderately worried</span>
+    <span>4 = very worried</span><span>5 = extremely worried</span></div></div>`;
+}
+
+/* ---------- ekrany wstępne ---------- */
+function viewWelcome(){
+  return `<div class="card">
+    <h1>Ocena ekspercka pozycji skali GenAI-FOBO</h1>
+    <p>Dziękuję za zgodę na udział w panelu eksperckim. Proszę o ocenę wstępnej puli ${ITEMS.length} pozycji nowej skali,
+    która ma mierzyć lęk przed utratą własnej przydatności w związku z rozwojem generatywnej sztucznej inteligencji
+    (<i>GenAI-related Fear of Becoming Obsolete</i>, GenAI-FOBO).</p>
+    <p>Ocena dotyczy trafności treściowej: tego, czy pozycje odpowiadają definicjom konstruktu, czy są jasno
+    sformułowane i czy łącznie pokrywają jego zakres.</p>
+    <ul>
+      <li>Czas: około 30–40 minut.</li>
+      <li>Pozycje są w języku angielskim i pojawiają się pojedynczo, pogrupowane według trzech podskal.</li>
+      <li>Przy każdym pytaniu znajduje się ikonka <span class="hint-demo">?</span>. Po najechaniu na nią kursorem
+      (na telefonie: po dotknięciu) wyświetla się podpowiedź, np. co dokładnie powinna mierzyć dana podskala.</li>
+      <li>Postęp zapisuje się automatycznie w tej przeglądarce. Można przerwać i wrócić później na tym samym urządzeniu.</li>
+      <li>Odpowiedzi posłużą wyłącznie do oceny i poprawy pozycji. W publikacjach zostaną przedstawione zbiorczo, bez identyfikacji sędziów.</li>
+    </ul>
+    <p class="small muted">Kontakt: ${esc(CONFIG.RESEARCHER)}, ${esc(CONFIG.CONTACT)}</p>
+    ${nav(false, 'Rozpocznij')}</div>`;
+}
+
+function viewConstruct(){
+  return `<div class="card">
+    <h2 style="margin-top:0">Czym jest GenAI-FOBO?</h2>
+    <p>GenAI-FOBO definiuję jako <b>antycypacyjny lęk, że wskutek rozwoju generatywnej AI własna wiedza, umiejętności,
+    doświadczenie lub pełnione role utracą wartość i znaczenie</b>. Skala obejmuje trzy wymiary, które różnią się
+    <b>przedmiotem przewidywanej straty</b>:</p>
+    ${SUB_ORDER.map(k => `<div class="sub ${k}"><span class="tag ${k}">${SUBSCALES[k].pl}</span>
+      <p style="margin:.4em 0 0">${SUBSCALES[k].def}</p></div>`).join('')}
+    <h3>Założenia konstrukcyjne</h3>
+    <ul>
+      <li><b>Emocja, nie przekonanie.</b> Pozycje mierzą nasilenie obawy. Ocena prawdopodobieństwa zagrożenia będzie mierzona osobno.</li>
+      <li><b>Przyszła strata, nie obecny stan.</b> Przedmiotem lęku jest to, co może zostać utracone, a nie obecny brak kompetencji czy obecna samoocena.</li>
+      <li><b>Bez radzenia sobie.</b> Skala nie mierzy strategii radzenia sobie ani przekonań o skuteczności działań adaptacyjnych; to odrębne zmienne.</li>
+      <li><b>Szeroka populacja.</b> Skala ma być stosowana także wśród studentów i osób niepracujących zarobkowo.</li>
+    </ul>
+    <h3>Ilustracja rozróżnienia</h3>
+    <p class="small muted">To samo źródło zagrożenia, różny przedmiot straty (przykłady poglądowe, nie pozycje skali):</p>
+    <ul class="small en">
+      <li><span class="tag E">E</span> …GenAI may make my expertise no longer a secure source of income.</li>
+      <li><span class="tag C">C</span> …GenAI may make my expertise no longer needed to get things done.</li>
+      <li><span class="tag I">I</span> …GenAI may make my expertise no longer part of what makes me feel valuable.</li>
+    </ul>
+    <h3>Format odpowiedzi dla respondentów</h3>
+    ${respondentBox()}
+    ${nav(true)}</div>`;
+}
+
+function viewMeta(){
+  const m = state.meta;
+  return `<div class="card">
+    <h2 style="margin-top:0">Kilka informacji o Pani/Panu</h2>
+    <fieldset><legend>Kod sędziego lub inicjały <span class="muted small">(opcjonalnie)</span></legend>
+      <input type="text" data-k="judge" value="${esc(state.judge)}" maxlength="40"></fieldset>
+    <fieldset><legend>Główna specjalizacja</legend>${radios('meta.spec', OPT.spec, m.spec, false, true)}
+      <div style="margin-top:8px;${m.spec === 'other' ? '' : 'display:none'}" id="specOtherWrap">
+        <input type="text" data-k="meta.specOther" placeholder="Jaka?" value="${esc(m.specOther)}"></div></fieldset>
+    <fieldset><legend>Stopień lub tytuł naukowy</legend>${radios('meta.degree', OPT.degree, m.degree)}</fieldset>
+    <fieldset><legend>Lata doświadczenia w pracy badawczej</legend>
+      <input type="number" min="0" max="70" data-k="meta.years" value="${esc(m.years)}" style="max-width:140px"></fieldset>
+    <fieldset><legend>Znajomość języka angielskiego</legend>${radios('meta.eng', OPT.eng, m.eng)}</fieldset>
+    ${nav(true)}</div>`;
+}
+
+function viewInstructions(){
+  const table = rows => `<table class="anch">${rows.map(([v,l]) => `<tr><td>${v}</td><td>${l}</td></tr>`).join('')}</table>`;
+  return `<div class="card">
+    <h2 style="margin-top:0">Instrukcja</h2>
+    <p>Pozycje są pogrupowane według podskal, w kolejności: ekonomiczna, kompetencyjna, tożsamościowa. Przed każdą
+    podskalą pojawi się jej definicja, a po ostatniej pozycji podskali prośba o ocenę, czy jej pozycje łącznie pokrywają
+    definicję. Każdą pozycję proszę ocenić pod kilkoma względami.</p>
+    <h3>1. Trafność</h3>
+    <p class="small">Na ile treść pozycji odpowiada definicji podskali, do której jest przypisana?</p>${table(OPT.rel)}
+    <h3>2. Jasność</h3>
+    <p class="small">Na ile pozycja jest sformułowana jasno i jednoznacznie? Proszę uwzględnić, że respondentami
+    mogą być osoby, dla których angielski nie jest językiem ojczystym.</p>${table(OPT.cla)}
+    <h3>3. Czystość treści</h3>
+    <p class="small">Co przede wszystkim mierzy pozycja? Chodzi o wychwycenie pozycji, które zamiast obawy przed przyszłą stratą
+    dotyczą obecnego stanu (np. samooceny), radzenia sobie albo innego konstruktu.</p>
+    <h3>4. Zastosowanie</h3>
+    <p class="small">Czy pozycja ma sens dla osób niepracujących zarobkowo, np. studentów?</p>
+    <h3>5. Przynależność do konstruktu</h3>
+    <p class="small">Tylko przy dwóch pozycjach eksploracyjnych: czy ich treść w ogóle należy do konstruktu GenAI-FOBO?</p>
+    <h3>6. Komentarz</h3>
+    <p class="small">Opcjonalny. Przy ocenie 1–2 w trafności lub jasności będę wdzięczny za krótkie uzasadnienie albo propozycję brzmienia.</p>
+    <div class="box small">Przy każdym pytaniu jest ikonka <span class="hint-demo">?</span>. Po najechaniu na nią kursorem
+    (na telefonie: po dotknięciu) wyświetla się podpowiedź. Przy pytaniu o trafność podpowiedź opisuje, co powinna mierzyć
+    dana podskala.</div>
+    ${nav(true, 'Przejdź do pozycji')}</div>`;
+}
+
+/* ---------- kroki sekwencji ---------- */
+function viewBlock(k){
+  const n = ITEMS.filter(i => i.sub === k).length, idx = SUB_ORDER.indexOf(k) + 1;
+  return `${progress()}<div class="card">
+    <p class="small muted" style="margin-top:0">Podskala ${idx} z ${SUB_ORDER.length} · ${n} pozycji</p>
+    <div class="sub ${k}"><span class="tag ${k}">${SUBSCALES[k].pl}</span>
+      <p style="margin:.4em 0 .6em">${SUBSCALES[k].def}</p>
+      <p class="small" style="margin:0">${esc(HINTS.rel[k])}</p></div>
+    ${nav(true, 'Przejdź do pozycji tej podskali')}</div>`;
+}
+
+function viewItem(id){
+  const it = ITEM_BY_ID[id], r = state.ratings[id] || {}, S = SUBSCALES[it.sub];
+  const inSub = ITEMS.filter(i => i.sub === it.sub).length;
+  const pos = state.order.filter(x => ITEM_BY_ID[x].sub === it.sub).indexOf(id) + 1;
+  return `${progress()}
+    <p class="small muted">Pozycja ${itemsDone() + 1} z ${ITEMS.length} · ${S.pl}: ${pos} z ${inSub}</p>
+    <div class="card">
+      <div><span class="tag ${it.sub}">${S.pl}</span><span class="code">${it.id}</span>
+        ${it.explor ? '<span class="code">· pozycja eksploracyjna</span>' : ''}</div>
+      <p class="small muted" style="margin:.5em 0 0">${S.def}</p>
+      <div class="item en"><span class="stem">How worried do you feel that…</span>…${esc(it.text)}</div>
+      <p class="small muted en" style="margin:0">1 = not at all worried … 5 = extremely worried</p>
+    </div>
+    <div class="card">
+      ${q('1. Trafność względem definicji podskali', radios('r.rel', OPT.rel, r.rel, true), HINTS.rel[it.sub], 'margin-top:0')}
+      ${q('2. Jasność sformułowania', radios('r.cla', OPT.cla, r.cla, true), HINTS.cla)}
+      ${q('3. Co przede wszystkim mierzy ta pozycja?', radios('r.pur', OPT.pur, r.pur, false, true), HINTS.pur.base + HINTS.pur[it.sub])}
+      ${q('4. Czy pozycja ma sens dla osób niepracujących zarobkowo (np. studentów)?', radios('r.app', OPT.app, r.app), HINTS.app)}
+      ${it.explor ? q('5. Czy treść tej pozycji należy do konstruktu GenAI-FOBO?', radios('r.bel', OPT.bel, r.bel), HINTS.bel[it.id]) : ''}
+      ${q(`${it.explor ? '6' : '5'}. Komentarz lub propozycja brzmienia <span class="muted small">(opcjonalnie)</span>`,
+          `<textarea data-k="r.com" placeholder="Np. uzasadnienie oceny, alternatywne sformułowanie po angielsku…">${esc(r.com)}</textarea>`, HINTS.com)}
+      ${nav(true)}
+    </div>`;
+}
+
+function viewCov(k){
+  const c = state.coverage[k] || {};
+  const list = state.order.filter(id => ITEM_BY_ID[id].sub === k).map(id =>
+    `<li><span class="code" style="margin:0 6px 0 0">${id}</span><span class="en">…${esc(ITEM_BY_ID[id].text)}</span></li>`).join('');
+  const last = k === SUB_ORDER[SUB_ORDER.length - 1];
+  return `${progress()}<div class="card">
+    <h2 style="margin-top:0">Pokrycie treści podskali</h2>
+    <div class="sub ${k}"><span class="tag ${k}">${SUBSCALES[k].pl}</span>
+      <p class="small muted" style="margin:.4em 0">${SUBSCALES[k].def}</p>
+      <details open><summary>Pozycje tej podskali</summary><ol>${list}</ol></details></div>
+    ${q('W jakim stopniu pozycje łącznie pokrywają definicję podskali?', radios(`cov.${k}.rate`, OPT.cov, c.rate, true), HINTS.cov[k])}
+    ${q('Jakich aspektów brakuje? Które pozycje są zbędne lub się powtarzają? <span class="muted small">(opcjonalnie)</span>',
+        `<textarea data-k="cov.${k}.missing">${esc(c.missing)}</textarea>`, HINTS.cov[k])}
+    ${nav(true, last ? 'Dalej' : 'Przejdź do następnej podskali')}</div>`;
+}
+
+function viewFinal(){
+  return `${progress()}<div class="card">
+    <h2 style="margin-top:0">Uwagi końcowe</h2>
+    <p>To już wszystkie pozycje. Jeśli ma Pani/Pan uwagi do skali jako całości, do definicji konstruktu albo do granic
+    między podskalami, proszę je tu wpisać.</p>
+    ${q('Uwagi ogólne <span class="muted small">(opcjonalnie)</span>', `<textarea data-k="general" style="min-height:120px">${esc(state.general)}</textarea>`,
+        'Szczególnie przydatne są uwagi o tym, czy trzy wymiary są wystarczająco odrębne, czy definicja GenAI-FOBO czegoś nie pomija, oraz czy któraś pozycja lepiej pasowałaby do innej podskali niż ta, do której została przypisana.')}
+    ${nav(true, 'Wyślij odpowiedzi', 'submit')}</div>`;
+}
+
+function viewDone(){
+  const s = state.submitted;
+  let msg;
+  if (s === 'ok') msg = `<p><b>Dziękuję! Odpowiedzi zostały zapisane.</b></p><p>Można zamknąć tę stronę.</p>`;
+  else if (s === 'unconfirmed') msg = `<p><b>Odpowiedzi zostały wysłane, ale nie udało się potwierdzić zapisu.</b></p>
+      <p>Na wszelki wypadek proszę pobrać kopię odpowiedzi i przesłać ją na adres ${esc(CONFIG.CONTACT)}.</p>`;
+  else if (!CONFIG.ENDPOINT) msg = `<p><b>Dziękuję za wypełnienie oceny.</b></p>
+      <p>Proszę pobrać plik z odpowiedziami i przesłać go na adres ${esc(CONFIG.CONTACT)}.</p>`;
+  else msg = `<p><b>Nie udało się wysłać odpowiedzi.</b> Odpowiedzi są zapisane w tej przeglądarce.</p>
+      <p>Proszę spróbować ponownie albo pobrać plik i przesłać go na adres ${esc(CONFIG.CONTACT)}.</p>
+      <div class="nav"><span></span><button data-act="retry">Wyślij ponownie</button></div>`;
+  return `<div class="card"><h2 style="margin-top:0">Koniec</h2>${msg}
+    <p><button class="ghost" data-act="download">Pobierz kopię odpowiedzi (JSON)</button></p></div>`;
+}
+
+/* ---------- logika ---------- */
+function render(){
+  let html;
+  if (state.screen === 'seq'){
+    const st = STEPS[state.step];
+    html = st.t === 'block' ? viewBlock(st.sub) : st.t === 'item' ? viewItem(st.id) : st.t === 'cov' ? viewCov(st.sub) : viewFinal();
+    state.itemEnter = st.t === 'item' ? Date.now() : null;
+  } else {
+    html = ({ welcome: viewWelcome, construct: viewConstruct, meta: viewMeta, instructions: viewInstructions, done: viewDone }[state.screen] || viewWelcome)();
+  }
+  app.innerHTML = html;
+  window.scrollTo(0, 0);
+}
+
+function curStep(){ return state.screen === 'seq' ? STEPS[state.step] : null; }
+
+function setField(key, value){
+  const num = v => (v === '' ? '' : Number(v));
+  if (key === 'judge') state.judge = value.trim();
+  else if (key === 'general') state.general = value;
+  else if (key.startsWith('meta.')){
+    const f = key.slice(5);
+    state.meta[f] = f === 'years' ? num(value) : value;
+    if (f === 'spec'){ const w = document.getElementById('specOtherWrap'); if (w) w.style.display = value === 'other' ? '' : 'none'; }
+  } else if (key.startsWith('r.')){
+    const st = curStep(); if (!st || st.t !== 'item') return;
+    const f = key.slice(2);
+    state.ratings[st.id] = state.ratings[st.id] || {};
+    state.ratings[st.id][f] = (f === 'rel' || f === 'cla') ? num(value) : value;
+  } else if (key.startsWith('cov.')){
+    const [, k, f] = key.split('.');
+    state.coverage[k][f] = f === 'rate' ? num(value) : value;
+  }
+  save();
+}
+
+function showErr(t){ const e = document.getElementById('err'); if (e) e.textContent = t; }
+
+function leaveItem(){
+  const st = curStep();
+  if (st && st.t === 'item' && state.itemEnter){
+    state.ratings[st.id] = state.ratings[st.id] || {};
+    state.ratings[st.id].ms = (state.ratings[st.id].ms || 0) + (Date.now() - state.itemEnter);
+  }
+  state.itemEnter = null;
+}
+
+function validItem(id){
+  const it = ITEM_BY_ID[id], r = state.ratings[id] || {};
+  const miss = [];
+  if (!r.rel) miss.push('trafność'); if (!r.cla) miss.push('jasność');
+  if (!r.pur) miss.push('czystość treści'); if (!r.app) miss.push('zastosowanie');
+  if (it.explor && !r.bel) miss.push('przynależność do konstruktu');
+  return miss;
+}
+
+function next(){
+  const s = state.screen;
+  if (s === 'welcome') state.screen = 'construct';
+  else if (s === 'construct') state.screen = 'meta';
+  else if (s === 'meta'){
+    if (!state.meta.spec || !state.meta.eng) return showErr('Proszę wskazać specjalizację i znajomość języka angielskiego.');
+    state.screen = 'instructions';
+  }
+  else if (s === 'instructions'){ state.screen = 'seq'; state.step = 0; }
+  else if (s === 'seq'){
+    const st = STEPS[state.step];
+    if (st.t === 'item'){
+      const miss = validItem(st.id);
+      if (miss.length) return showErr('Proszę uzupełnić: ' + miss.join(', ') + '.');
+      leaveItem();
+    }
+    if (st.t === 'cov' && !state.coverage[st.sub].rate) return showErr('Proszę ocenić pokrycie treści podskali.');
+    if (state.step < STEPS.length - 1) state.step++;
+  }
+  save(); render();
+}
+
+function prev(){
+  const s = state.screen;
+  if (s === 'construct') state.screen = 'welcome';
+  else if (s === 'meta') state.screen = 'construct';
+  else if (s === 'instructions') state.screen = 'meta';
+  else if (s === 'seq'){ leaveItem(); if (state.step > 0) state.step--; else state.screen = 'instructions'; }
+  save(); render();
+}
+
+function buildPayload(){
+  const m = state.meta;
+  return {
+    version: CONFIG.VERSION, uid: state.uid, judge: state.judge,
+    started_at: state.startedAt, finished_at: state.finishedAt,
+    meta: { specialization: m.spec || '', spec_other: m.specOther || '', degree: m.degree || '',
+            research_years: m.years ?? '', english: m.eng || '' },
+    ratings: state.order.map((id, pos) => {
+      const it = ITEM_BY_ID[id], r = state.ratings[id] || {};
+      return { item_id: id, subscale: it.sub, exploratory: it.explor, position: pos + 1, item_text: it.text,
+               relevance: r.rel ?? '', clarity: r.cla ?? '', purity: r.pur || '', applicability: r.app || '',
+               belongs: r.bel || '', comment: r.com || '', time_s: Math.round((r.ms || 0) / 1000) };
+    }),
+    coverage: SUB_ORDER.map(k => ({ subscale: k, rating: state.coverage[k].rate ?? '', missing: state.coverage[k].missing || '' })),
+    general: state.general,
+    user_agent: navigator.userAgent
+  };
+}
+
+async function send(){
+  const body = JSON.stringify(buildPayload());
+  if (!CONFIG.ENDPOINT) return null;
+  try {
+    const res = await fetch(CONFIG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+    const j = await res.json();
+    return j && j.status === 'ok' ? 'ok' : 'error';
+  } catch (e) {
+    try {
+      await fetch(CONFIG.ENDPOINT, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body });
+      return 'unconfirmed';
+    } catch (e2) { return 'error'; }
+  }
+}
+
+async function submit(){
+  const btn = document.getElementById('nextBtn');
+  if (btn){ btn.disabled = true; btn.textContent = 'Wysyłanie…'; }
+  state.finishedAt = state.finishedAt || new Date().toISOString();
+  state.submitted = await send();
+  state.screen = 'done'; save(); render();
+}
+
+async function retry(){
+  const b = document.querySelector('[data-act="retry"]');
+  if (b){ b.disabled = true; b.textContent = 'Wysyłanie…'; }
+  state.submitted = await send(); save(); render();
+}
+
+function download(){
+  const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `genai-fobo-ekspert_${(state.judge || state.uid).replace(/[^\w-]/g, '_')}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+app.addEventListener('change', e => { const k = e.target.dataset && e.target.dataset.k; if (k) setField(k, e.target.value); });
+app.addEventListener('input', e => {
+  const t = e.target, k = t.dataset && t.dataset.k;
+  if (k && (t.tagName === 'TEXTAREA' || t.type === 'text' || t.type === 'number')) setField(k, t.value);
+});
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const a = b.dataset.act;
+  if (a === 'next') next(); else if (a === 'prev') prev();
+  else if (a === 'submit') submit(); else if (a === 'retry') retry(); else if (a === 'download') download();
+});
+
+state = load();
+STEPS = buildSteps(state.order);
+if (!state.judge && qp('judge')) state.judge = qp('judge');
+if (state.screen === 'seq' && !(state.step < STEPS.length)) state.step = 0;
+save(); render();
+</script>
+</body>
+</html>
