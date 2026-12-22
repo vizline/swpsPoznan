@@ -2,8 +2,8 @@
 
 Projekt: *Personalizacja komunikacji prośrodowiskowej przez GenAI w oparciu o profile psychologiczne* (FRBN 75/2026/FRBN/C).
 
-- Kod strony: katalog `smogBadanie1/`. Po każdym pushu na `main` GitHub Actions wgrywa go przez FTP (`.github/workflows/deploy-smogbadanie1.yml`).
-- Adres badania: **https://swpspoznan.pl/smogBadanie1/**
+- **Aktualny adres badania (od 22.12.2026): https://vizline.github.io/smogBadanie1/** – kopia w repozytorium `vizline/vizline.github.io` (GitHub Pages; publikacja automatyczna po pushu). Tę kopię należy odtąd aktualizować.
+- Poprzedni adres https://swpspoznan.pl/smogBadanie1/ (katalog `smogBadanie1/` w tym repozytorium, wgrywany przez FTP) – domena przestała być akceptowana przez przeglądarki.
 - Ten katalog (`smogBadanie1-dokumentacja/`) **nie** jest wgrywany na serwer.
 
 ## Przebieg
