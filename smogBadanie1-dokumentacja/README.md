@@ -3,6 +3,7 @@
 Projekt: *Personalizacja komunikacji prośrodowiskowej przez GenAI w oparciu o profile psychologiczne* (FRBN 75/2026/FRBN/C).
 
 - **Aktualny adres badania (od 22.12.2026): https://vizline.github.io/smogBadanie1/** – kopia w repozytorium `vizline/vizline.github.io` (GitHub Pages; publikacja automatyczna po pushu). Tę kopię należy odtąd aktualizować.
+- **Link dla Prolific (study URL):** `https://vizline.github.io/smogBadanie1/?PROLIFIC_PID={{%PROLIFIC_PID%}}&STUDY_ID={{%STUDY_ID%}}&SESSION_ID={{%SESSION_ID%}}`. Link zwrotny (kod ukończenia C95ORJLZ) jest pod przyciskiem „Zakończ badanie i wróć na platformę Prolific” na ekranie końcowym, pokazywanym po zapisaniu danych.
 - Poprzedni adres https://swpspoznan.pl/smogBadanie1/ (katalog `smogBadanie1/` w tym repozytorium, wgrywany przez FTP) – domena przestała być akceptowana przez przeglądarki.
 - Ten katalog (`smogBadanie1-dokumentacja/`) **nie** jest wgrywany na serwer.
 
@@ -46,18 +47,18 @@ Po każdej zmianie kodu Apps Script trzeba wybrać **Wdróż → Zarządzaj wdro
 
 ## Słownik zmiennych (karta `dane`)
 
-**Meta:** `kod`, `zapis_serwer`, `duplikat` (1 = ten PROLIFIC_PID już wcześniej zapisał dane), `wersja`, `tryb` (prolific/test), `start_iso`, `end_iso`, `kolejnosc_kwest` (kolejność 5 kwestionariuszy).
+**Meta:** `kod`, `prolific_study` (STUDY_ID z Prolific; od v1.2), `zapis_serwer`, `duplikat` (1 = ten PROLIFIC_PID już wcześniej zapisał dane), `wersja`, `tryb` (prolific/test), `start_iso`, `end_iso`, `kolejnosc_kwest` (kolejność 5 kwestionariuszy).
 
 **Demografia:** `plec` (1 kobieta, 2 mężczyzna, 3 inna/wolę nie podawać), `wiek`, `lata_edukacji`, `miejscowosc` (1 wieś, 2 miasto do 100 tys., 3 miasto powyżej 100 tys.).
 
 **Pozycje surowe** (numeracja zgodna ze źródłami):
-- `pvq_1`–`pvq_21`: **1 = bardzo podobna/y … 6 = zupełnie niepodobna/y** (jak w pliku PVQ-21; składnia SPSS z tego pliku działa bez zmian).
-- `spsrq_2 … spsrq_24` (21 pozycji; bez 1, 6, 11): 1 = TAK, 0 = NIE.
+- `pvq_1`–`pvq_21`: **1 = bardzo podobna/y … 6 = zupełnie niepodobna/y** (jak w pliku PVQ-21; składnia SPSS z tego pliku działa bez zmian). Od wersji B1-v1.2 na ekranie skala biegnie od „zupełnie niepodobna” (lewa) do „bardzo podobna” (prawa) – zmienia się tylko kolejność wyświetlania, nie kodowanie. `pvq_attn`: pozycja sprawdzająca uwagę („Jeśli czytasz to zdanie, zaznacz odpowiedź »Niepodobna/y do mnie«”; poprawnie = 5).
+- `spsrq_2 … spsrq_24` (21 pozycji; bez 1, 6, 11): 1 = TAK, 0 = NIE (od v1.2 na ekranie: NIE po lewej, TAK po prawej).
 - `rei_1`–`rei_24`: 1–5 (1 = zdecydowanie nieprawdziwe).
 - `szzp_1`–`szzp_10`: 1–6 (1 = zdecydowanie się nie zgadzam); `szzp_attn`: pozycja sprawdzająca uwagę (poprawnie = 3).
 - `dzial_1`–`dzial_14`: 1–5 (1 = wcale).
 
-**Uważność:** `uwaga_ok` (1 = poprawna odpowiedź na pozycję sprawdzającą; **brak automatycznego wykluczania**). Czasy w sekundach: `t_demografia`, `t_<kw>_instr` (czytanie instrukcji), `t_<kw>` (od pierwszej pozycji do ostatniej odpowiedzi), `t_calkowity`, gdzie `<kw>` ∈ {pvq, spsrq, rei, szzp, dzial}. `czasy_pozycji_ms` (JSON: czas odpowiedzi na każdą pozycję), `kolejnosc_pozycji` (JSON: kolejność prezentacji).
+**Uważność:** `uwaga_szzp_ok`, `uwaga_pvq_ok` (1 = poprawna odpowiedź), `uwaga_ok` = liczba poprawnych (0–2; w wersjach < 1.2 tylko SZZP, 0–1). **Brak automatycznego wykluczania.** Czasy w sekundach: `t_demografia`, `t_<kw>_instr` (czytanie instrukcji), `t_<kw>` (od pierwszej pozycji do ostatniej odpowiedzi), `t_calkowity`, gdzie `<kw>` ∈ {pvq, spsrq, rei, szzp, dzial}. `czasy_pozycji_ms` (JSON: czas odpowiedzi na każdą pozycję), `kolejnosc_pozycji` (JSON: kolejność prezentacji).
 
 **Wskaźniki obliczone w przeglądarce** (do kontroli; w analizach liczyć ponownie z pozycji surowych):
 - PVQ (wg składni z pliku PVQ-21: odwrócenie 7 − x, centrowanie względem średniej z 21 pozycji): `sc_pvq_mrat`, 10 wartości `sc_pvq_bezpieczenstwo … sc_pvq_wladza`. Wymiary wyższego rzędu (średnie z wartości, od wersji B1-v1.1):
